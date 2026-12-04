@@ -1,0 +1,132 @@
+<div class="page">
+  @if (loader.error(); as error) {
+    <app-page-header backLink="/competencies" [backLabel]="'nav.domains' | transloco" />
+    <app-error-state [error]="error" (retry)="loader.reload()" />
+  } @else if (loader.loading() || loader.data() === undefined) {
+    <app-skeleton variant="block" [count]="1" />
+    <app-skeleton variant="lines" [count]="4" />
+  } @else if (view(); as view) {
+    <app-page-header
+      [backLink]="['/competencies/domain', view.domain.slug]"
+      [backLabel]="view.domain | domainName"
+    >
+      <span pageTitle>{{ view.competency | competencyName }}</span>
+    </app-page-header>
+
+    <section class="hero">
+      <!-- The competency's picture with its description under it; the levels to the right. -->
+      <div class="hero__about">
+        <div class="hero__media">
+          @if (view.image; as src) {
+            <img [src]="src" width="250" height="250" alt="" />
+          } @else {
+            <mat-icon svgIcon="domains" aria-hidden="true" />
+          }
+        </div>
+        <div class="hero__text">
+          <p class="hero__domain">
+            <span class="swatch" [style.background]="view.colors.color" aria-hidden="true"></span>
+            {{ view.domain | domainName }}
+          </p>
+          <p class="hero__description">{{ view.competency | competencyDescription }}</p>
+        </div>
+      </div>
+      @if (view.levelsImage; as src) {
+        <div class="hero__levels">
+          <!-- The picture has the title in it: the heading is for screen readers. -->
+          <h2 class="visually-hidden" id="levels-title">
+            {{ 'competencyDetail.levelsTitle' | transloco }}
+          </h2>
+          <!--
+            The levels as translated text, replaced by the pictures (on phones the text became
+            a long vertical stack; the picture keeps its staircase):
+            <section class="section" aria-labelledby="levels-title">
+              <h2 id="levels-title">{{ 'competencyDetail.levelsTitle' | transloco }}</h2>
+              <app-learning-process [slug]="view.competency.slug" />
+            </section>
+          -->
+          <!-- Phones show the picture large enough to read its writing; it slides sideways. -->
+          <div class="levels" tabindex="0" role="region" aria-labelledby="levels-title">
+            <img
+              [src]="src"
+              width="1024"
+              height="370"
+              [alt]="
+                (view.competency | competencyName) +
+                ': ' +
+                ('competencyDetail.levelsTitle' | transloco)
+              "
+            />
+          </div>
+          <p class="levels__hint" aria-hidden="true">
+            <mat-icon svgIcon="swipe" />
+            {{ 'competencyDetail.levelsSwipe' | transloco }}
+          </p>
+        </div>
+      }
+    </section>
+
+    <section class="section checklist">
+      @if (view.videos.length) {
+        <div class="checklist__videos">
+          <h2 id="videos-title">{{ 'competencyDetail.videosTitle' | transloco }}</h2>
+          <!-- Side by side where they fit; any more slide in from the side. -->
+          <app-slider
+            [items]="view.videos"
+            [label]="'competencyDetail.videosTitle' | transloco"
+            minItemWidth="280"
+            maxItemWidth="460"
+            gap="16"
+          >
+            <ng-template let-video let-i="index">
+              <video
+                class="video"
+                controls
+                playsinline
+                preload="none"
+                [poster]="video.poster"
+                [attr.aria-label]="'competencyDetail.videoLabel' | transloco: { n: i + 1 }"
+              >
+                <source [src]="video.src" type="video/mp4" />
+                {{ 'competencyDetail.videoUnsupported' | transloco }}
+              </video>
+            </ng-template>
+          </app-slider>
+        </div>
+      }
+
+      <ul class="checklist__items">
+        @for (item of checklist; track item) {
+          <li>
+            <mat-checkbox [checked]="checked().has(item)" (change)="toggle(item, $event.checked)">
+              {{ 'competencyDetail.checklist.' + item | transloco }}
+            </mat-checkbox>
+          </li>
+        }
+      </ul>
+      <div class="checklist__actions">
+        @if (ready()) {
+          <a mat-flat-button [routerLink]="['/competencies', view.competency.id, 'assess']">
+            {{ 'competencyDetail.continue' | transloco }}
+            <mat-icon svgIcon="arrow-right" iconPositionEnd aria-hidden="true" />
+          </a>
+        } @else {
+          <p class="checklist__hint" id="checklist-hint">
+            {{ 'competencyDetail.checklistHint' | transloco }}
+          </p>
+          <button mat-flat-button type="button" disabled aria-describedby="checklist-hint">
+            {{ 'competencyDetail.continue' | transloco }}
+            <mat-icon svgIcon="arrow-right" iconPositionEnd aria-hidden="true" />
+          </button>
+        }
+      </div>
+    </section>
+  } @else {
+    <app-page-header backLink="/competencies" [backLabel]="'nav.domains' | transloco" />
+    <app-state-message
+      icon="not-found"
+      [title]="'competencyDetail.notFound' | transloco"
+      [message]="'competencyDetail.notFoundMessage' | transloco"
+    />
+  }
+</div>

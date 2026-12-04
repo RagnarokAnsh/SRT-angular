@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640" fill="none">
+  <title>Aligned dashed orbit with pastel dots</title>
+  <circle cx="320" cy="320" r="276" stroke="#D8D9F6" stroke-width="1.7" stroke-dasharray="3 9"/>
+  <circle cx="320" cy="320" r="294" stroke="#F5D9D3" stroke-width="1.5" opacity=".7"/>
+  <circle cx="560.69" cy="182.91" r="7" fill="#7fcdf9"/>
+  <circle cx="310.32" cy="47.53" r="9" fill="#FFA79D"/>
+  <circle cx="70.38" cy="205.56" r="7" fill="#A9E2D8"/>
+  <circle cx="80.89" cy="454.68" r="9" fill="#D9B5F0"/>
+  <circle cx="560.16" cy="455.16" r="7" fill="#E6DDA1"/>
+  <circle cx="327.84" cy="595.06" r="9" fill="#FFA94D"/>
+</svg>

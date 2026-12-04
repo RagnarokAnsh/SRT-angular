@@ -1,0 +1,218 @@
+<div class="wheel" #wheel>
+  <div class="wheel__glow" aria-hidden="true"></div>
+  <!-- Domains and competencies are buttons and links of their own; clicks are handled here. -->
+  <svg
+    class="wheel__svg"
+    [attr.viewBox]="'0 0 ' + size + ' ' + size"
+    role="group"
+    [attr.aria-label]="summary()"
+    [class.is-linked]="linked()"
+    [class.has-selection]="expanded() !== null"
+    [class.morphs]="morphs"
+    [class.is-opening]="opening()"
+    [class.is-entering]="entering()"
+    [class.is-idle]="idle() && !entering() && expanded() === null"
+    (pointerdown)="onPointerDown($event)"
+    (pointerover)="onPointerOver($event)"
+    (pointerleave)="onPointerLeave($event)"
+    (click)="onClick($event)"
+    (keydown.escape)="onEscape()"
+  >
+    <defs>
+      <!-- Cognitive Development: coral red -->
+      <radialGradient id="gradient-cognitive" cx="45%" cy="8%" r="100%">
+        <stop offset="0%" stop-color="#FF9384" />
+        <stop offset="55%" stop-color="#F95B49" />
+        <stop offset="100%" stop-color="#ED3526" />
+      </radialGradient>
+
+      <!-- Language & Literacy: sky blue -->
+      <radialGradient id="gradient-language" cx="30%" cy="5%" r="110%">
+        <stop offset="0%" stop-color="#76C2F2" />
+        <stop offset="60%" stop-color="#399BD8" />
+        <stop offset="100%" stop-color="#1979AE" />
+      </radialGradient>
+
+      <!-- Physical & Motor: emerald green -->
+      <radialGradient id="gradient-physical" cx="25%" cy="10%" r="110%">
+        <stop offset="0%" stop-color="#22B981" />
+        <stop offset="60%" stop-color="#079C68" />
+        <stop offset="100%" stop-color="#007B4A" />
+      </radialGradient>
+
+      <!-- Socio-Emotional: golden orange -->
+      <radialGradient id="gradient-socio" cx="50%" cy="0%" r="110%">
+        <stop offset="0%" stop-color="#EAB04C" />
+        <stop offset="60%" stop-color="#CB851F" />
+        <stop offset="100%" stop-color="#A76816" />
+      </radialGradient>
+
+      <!-- Approaches towards Learning: purple -->
+      <radialGradient id="gradient-approaches" cx="35%" cy="5%" r="110%">
+        <stop offset="0%" stop-color="#C681E9" />
+        <stop offset="60%" stop-color="#A653D0" />
+        <stop offset="100%" stop-color="#893AA7" />
+      </radialGradient>
+
+      <!-- Creativity Development: turquoise -->
+      <radialGradient id="gradient-creativity" cx="35%" cy="5%" r="110%">
+        <stop offset="0%" stop-color="#68D6CC" />
+        <stop offset="60%" stop-color="#2BB9AE" />
+        <stop offset="100%" stop-color="#008B7D" />
+      </radialGradient>
+    </defs>
+    @if (zoom(); as z) {
+      <!-- Phones: one domain, its competencies all around it. -->
+      @for (competency of z.competencies; track competency.slug) {
+        <g
+          class="competency"
+          [style.--i]="$index"
+          [attr.data-competency]="competency.slug"
+          [attr.role]="linked() ? 'link' : null"
+          [attr.tabindex]="linked() ? 0 : null"
+          [attr.aria-label]="linked() ? competency.name : null"
+          (keydown)="onCompetencyKey($event, competency.slug)"
+        >
+          <path
+            class="segment segment--competency"
+            [attr.d]="competency.path"
+            [attr.fill]="z.tint"
+          />
+          <text
+            class="label label--competency"
+            [attr.font-size]="z.competencyFont"
+            text-anchor="middle"
+            [attr.aria-hidden]="linked() ? 'true' : null"
+          >
+            @for (line of competency.label.lines; track $index) {
+              <tspan [attr.x]="competency.label.x" [attr.y]="line.y">{{ line.text }}</tspan>
+            }
+          </text>
+        </g>
+      }
+      <g
+        class="zoom-disc"
+        data-back
+        role="button"
+        tabindex="0"
+        aria-expanded="true"
+        [attr.aria-label]="z.name"
+        (keydown)="onBackKey($event)"
+      >
+        <circle [attr.cx]="center" [attr.cy]="center" [attr.r]="zoomDisc" [attr.fill]="z.color" />
+        <path class="close-mark" [attr.d]="closeMark" />
+        <text
+          class="label label--domain"
+          [attr.font-size]="z.font"
+          text-anchor="middle"
+          aria-hidden="true"
+        >
+          @for (line of z.label.lines; track $index) {
+            <tspan [attr.x]="z.label.x" [attr.y]="line.y">{{ line.text }}</tspan>
+          }
+        </text>
+      </g>
+    } @else {
+      <!-- Invisible: while competencies show, the pointer outside them still points at a domain. -->
+      @for (domain of model().domains; track domain.slug) {
+        @if (domain.track; as track) {
+          <path class="track" [attr.d]="track" [attr.data-domain]="domain.index" />
+        }
+      }
+
+      @for (domain of model().domains; track domain.slug) {
+        <g
+          class="domain"
+          [style.--i]="domain.index"
+          role="button"
+          tabindex="0"
+          [attr.data-domain]="domain.index"
+          [attr.aria-label]="domain.name"
+          [attr.aria-expanded]="expanded() === domain.index"
+          [attr.data-name]="domain.slug"
+          [class.is-selected]="expanded() === domain.index"
+          [class.is-dimmed]="expanded() !== null && expanded() !== domain.index"
+          (focus)="onDomainFocus($event, domain.index)"
+          (keydown)="onDomainKey($event, domain.index)"
+        >
+          <path
+            class="segment segment--domain"
+            [class.segment--selected]="expanded() === domain.index"
+            [attr.d]="isOpen() && domain.open ? domain.open.path : domain.path"
+            [attr.fill]="'url(#' + gradientFor(domain.slug) + ')'"
+          />
+
+          <g
+            class="domain__content"
+            [style.transform]="
+              domain.open ? (isOpen() ? domain.open.labelTo : domain.open.labelFrom) : null
+            "
+          >
+            @if (domain.label.icon; as icon) {
+              <image
+                class="domain__icon"
+                [attr.href]="'assets/images/category_icons/' + domain.slug + '.svg'"
+                [attr.x]="icon.x"
+                [attr.y]="icon.y"
+                [attr.width]="icon.size"
+                [attr.height]="icon.size"
+                preserveAspectRatio="xMidYMid meet"
+                aria-hidden="true"
+              />
+            }
+
+            <text
+              class="label label--domain"
+              [attr.font-size]="model().domainFont"
+              text-anchor="middle"
+              aria-hidden="true"
+            >
+              @for (line of domain.label.lines; track $index) {
+                <tspan [attr.x]="domain.label.x" [attr.y]="line.y">{{ line.text }}</tspan>
+              }
+            </text>
+          </g>
+        </g>
+
+        @if (fan(); as f) {
+          @if (f.index === domain.index) {
+            @for (competency of f.competencies; track competency.slug) {
+              <g
+                class="competency competency--fan"
+                [style.--i]="$index"
+                [attr.data-competency]="competency.slug"
+                [attr.role]="linked() ? 'link' : null"
+                [attr.tabindex]="linked() ? 0 : null"
+                [attr.aria-label]="linked() ? competency.name : null"
+                (keydown)="onCompetencyKey($event, competency.slug)"
+              >
+                <path
+                  class="segment segment--competency"
+                  [attr.d]="competency.path"
+                  [attr.fill]="f.tint"
+                />
+                <text
+                  class="label label--competency"
+                  [attr.font-size]="f.competencyFont"
+                  text-anchor="middle"
+                  [attr.aria-hidden]="linked() ? 'true' : null"
+                >
+                  @for (line of competency.label.lines; track $index) {
+                    <tspan [attr.x]="competency.label.x" [attr.y]="line.y">{{ line.text }}</tspan>
+                  }
+                </text>
+              </g>
+            }
+          }
+        }
+      }
+
+      <circle class="hub" [attr.cx]="center" [attr.cy]="center" [attr.r]="spec().hub" />
+      <text class="label label--hub" [attr.font-size]="model().hubFont" text-anchor="middle">
+        @for (line of model().hub; track $index) {
+          <tspan [attr.x]="center" [attr.y]="line.y">{{ line.text }}</tspan>
+        }
+      </text>
+    }
+  </svg>
+</div>

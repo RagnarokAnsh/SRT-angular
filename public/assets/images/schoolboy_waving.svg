@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="390" viewBox="0 0 360 390" fill="none">
+<title>Happy schoolboy waving with backpack</title>
+<desc>Friendly cartoon child with brown hair, yellow shirt, blue backpack and raised waving hand. Transparent background.</desc>
+<defs>
+ <linearGradient id="shirt" x1="120" y1="210" x2="240" y2="340" gradientUnits="userSpaceOnUse"><stop stop-color="#FFD45D"/><stop offset="1" stop-color="#FFA928"/></linearGradient>
+ <linearGradient id="bag" x1="90" y1="230" x2="168" y2="350" gradientUnits="userSpaceOnUse"><stop stop-color="#328FD2"/><stop offset="1" stop-color="#1762A6"/></linearGradient>
+</defs>
+<!-- backpack -->
+<path d="M82 247 Q65 257 67 293 L74 343 Q78 359 96 357 L147 349 L149 266 Q127 232 82 247Z" fill="url(#bag)" stroke="#174D7A" stroke-width="4"/>
+<path d="M95 250 Q82 274 94 307" stroke="#73C5F3" stroke-width="9" stroke-linecap="round"/>
+<path d="M82 311 Q105 295 139 311 L139 342 Q113 356 83 342Z" fill="#237BBE" stroke="#174D7A" stroke-width="3"/>
+<!-- body -->
+<path d="M132 212 Q158 198 187 210 Q214 214 228 246 L251 300 Q254 314 241 321 L220 328 L197 279 L197 363 L119 363 L119 282 L105 319 Q99 330 86 324 L72 317 Q62 310 70 295 L100 238 Q110 220 132 212Z" fill="url(#shirt)" stroke="#B86B22" stroke-width="4" stroke-linejoin="round"/>
+<!-- neck -->
+<path d="M143 188 L145 222 Q160 238 178 220 L176 188Z" fill="#D98B5B"/>
+<!-- face -->
+<ellipse cx="160" cy="139" rx="66" ry="73" fill="#F2B47E" stroke="#8E4A32" stroke-width="3"/>
+<!-- ears -->
+<ellipse cx="94" cy="147" rx="12" ry="19" fill="#F2B47E" stroke="#8E4A32" stroke-width="3"/>
+<ellipse cx="224" cy="147" rx="12" ry="19" fill="#F2B47E" stroke="#8E4A32" stroke-width="3"/>
+<!-- hair silhouette -->
+<path d="M96 139 Q82 112 100 83 Q109 53 143 58 Q159 36 186 53 Q222 48 232 81 Q244 101 226 132 L215 111 Q200 121 184 103 Q169 119 149 101 Q129 124 110 112Z" fill="#653B2B" stroke="#4B2A22" stroke-width="4" stroke-linejoin="round"/>
+<path d="M102 91 Q117 62 144 66 Q162 47 183 63 Q203 58 220 83 Q194 77 181 93 Q159 83 145 96 Q123 105 102 91Z" fill="#754632"/>
+<!-- brows and eyes -->
+<path d="M125 132 Q138 123 150 132 M174 132 Q188 123 200 132" stroke="#5C3026" stroke-width="5" stroke-linecap="round"/>
+<ellipse cx="138" cy="145" rx="9" ry="12" fill="#fff"/><ellipse cx="187" cy="145" rx="9" ry="12" fill="#fff"/>
+<ellipse cx="141" cy="147" rx="5" ry="8" fill="#2A2929"/><ellipse cx="184" cy="147" rx="5" ry="8" fill="#2A2929"/>
+<circle cx="143" cy="143" r="2.5" fill="#fff"/><circle cx="186" cy="143" r="2.5" fill="#fff"/>
+<ellipse cx="112" cy="166" rx="10" ry="6" fill="#EA8B78" opacity=".55"/><ellipse cx="208" cy="166" rx="10" ry="6" fill="#EA8B78" opacity=".55"/>
+<path d="M137 171 Q160 199 188 170 Q184 196 162 197 Q143 194 137 171Z" fill="#7D302A"/>
+<path d="M145 176 Q161 183 181 176 Q174 189 161 189 Q151 188 145 176Z" fill="#fff"/>
+<!-- waving arm and hand -->
+<path d="M211 235 Q229 215 236 190 L251 150 Q256 137 269 142 Q282 147 276 162 L261 209 Q254 245 230 265Z" fill="#F2B47E" stroke="#B86B4A" stroke-width="4" stroke-linejoin="round"/>
+<path d="M250 150 Q243 137 244 122 L244 105 Q245 95 253 96 Q261 97 260 108 L260 120 L265 97 Q267 88 275 91 Q283 94 279 104 L275 122 L282 106 Q287 98 294 103 Q301 108 294 119 L286 136 Q279 149 267 155Z" fill="#F2B47E" stroke="#B86B4A" stroke-width="4" stroke-linejoin="round"/>
+<!-- sleeves -->
+<path d="M112 228 Q129 213 145 219 L155 247 L126 265 L104 247Z" fill="#FFBC36" stroke="#B86B22" stroke-width="4"/>
+<path d="M202 221 Q219 220 231 239 L214 266 L191 247Z" fill="#FFBC36" stroke="#B86B22" stroke-width="4"/>
+<!-- trousers -->
+<path d="M119 352 L157 352 L158 383 L127 383Z M160 352 L198 352 L206 383 L174 383Z" fill="#315B91" stroke="#203E68" stroke-width="4"/>
+<path d="M123 382h33M174 382h33" stroke="#203E68" stroke-width="7" stroke-linecap="round"/>
+<!-- small backpack strap -->
+<path d="M118 229 Q101 248 111 280" stroke="#4DA5DE" stroke-width="7" stroke-linecap="round"/>
+</svg>

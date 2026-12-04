@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none">
+  <title>Physical and Motor Development — running person</title>
+  <desc>Connected running-person outline icon, with consistent rounded stroke and a transparent background.</desc>
+  <g stroke="#FFFFFF" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Head -->
+    <circle cx="28.2" cy="6.3" r="3.2"/>
+    <!-- Arms, connected through shoulders and torso -->
+    <path d="M24.8 12.2 L19.2 12.7 Q17.8 12.8 16.9 14 L12.2 19.2 Q10.9 20.7 12.5 22 Q13.8 23.1 15.1 21.7 L20.1 16.9 L23.5 16.9"/>
+    <path d="M24.8 12.2 L29.1 13.1 Q30.2 13.4 31.2 14.5 L34.4 17.4 L39 14.8 Q40.6 13.9 41.4 15.5 Q42.1 16.9 40.5 17.8 L35.5 20.3 Q34.2 21 33 19.8 L29.7 17.1"/>
+    <!-- Torso connects arms to both hips -->
+    <path d="M23.5 16.9 L21.8 22.6 Q21.3 24.1 22.8 25.4 L28.2 29.1"/>
+    <!-- Striding leg -->
+    <path d="M22.8 25.4 L19.3 29.9 Q18.5 30.9 17.1 30.8 L8.8 29.9 Q6.5 29.7 6.5 31.8 Q6.5 33.5 8.6 33.8 L18.2 35.1 Q20.3 35.3 21.6 33.7 L26.2 29.1"/>
+    <!-- Trailing leg, connected at hip and with rounded foot -->
+    <path d="M28.2 29.1 L32.2 32.7 Q33 33.5 33.1 35 L33.6 40.1 Q33.8 42.1 35.7 42.1 Q37.6 42.1 37.5 40.1 L37.2 34.3 Q37.1 32.4 35.6 30.9 L31.7 27.1"/>
+  </g>
+</svg>

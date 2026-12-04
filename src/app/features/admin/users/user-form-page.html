@@ -1,0 +1,162 @@
+<div class="page page--narrow">
+  <app-page-header backLink="/admin/users" [backLabel]="'admin.users.title' | transloco">
+    <span pageTitle>{{
+      (isEdit() ? 'admin.users.editTitle' : 'admin.users.addTitle') | transloco
+    }}</span>
+  </app-page-header>
+
+  @if (invalidId()) {
+    <app-state-message
+      icon="not-found"
+      [title]="'notFound.heading' | transloco"
+      [message]="'notFound.message' | transloco"
+    />
+  } @else if (existing.error(); as error) {
+    <app-error-state [error]="error" (retry)="existing.reload()" />
+  } @else if (isEdit() && existing.loading()) {
+    <app-skeleton variant="form" [count]="8" />
+  } @else {
+    <form class="form surface-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      @if (formError(); as message) {
+        <div class="form-error" role="alert">
+          <mat-icon svgIcon="error" aria-hidden="true" />
+          {{ message }}
+        </div>
+      }
+
+      <div class="group">
+        <div class="form-grid">
+          <app-text-field
+            class="span-all"
+            formControlName="name"
+            required
+            [label]="'admin.users.name' | transloco"
+            [maxlength]="nameMax"
+            [placeholder]="'admin.users.namePlaceholder' | transloco"
+          />
+
+          <app-text-field
+            class="span-all"
+            formControlName="email"
+            type="email"
+            inputmode="email"
+            autocapitalize="none"
+            spellcheck="false"
+            [label]="'login.email' | transloco"
+            [maxlength]="emailMax"
+            [placeholder]="'admin.users.emailPlaceholder' | transloco"
+          />
+
+          <app-text-field
+            class="span-all"
+            formControlName="password"
+            autocomplete="new-password"
+            autocapitalize="none"
+            spellcheck="false"
+            [type]="showPassword() ? 'text' : 'password'"
+            [label]="(isEdit() ? 'admin.users.newPassword' : 'login.password') | transloco"
+            [required]="!isEdit()"
+            [maxlength]="passwordMax"
+            [hint]="
+              (isEdit() ? 'admin.users.passwordKeep' : 'admin.users.passwordRule') | transloco
+            "
+          >
+            <button
+              fieldSuffix
+              mat-icon-button
+              type="button"
+              [attr.aria-label]="
+                (showPassword() ? 'login.hidePassword' : 'login.showPassword') | transloco
+              "
+              (click)="showPassword.set(!showPassword())"
+            >
+              <mat-icon [svgIcon]="showPassword() ? 'eye-off' : 'eye'" aria-hidden="true" />
+            </button>
+          </app-text-field>
+
+          <app-select-field
+            formControlName="role"
+            [label]="'admin.users.role' | transloco"
+            [options]="roleOptions"
+            [hint]="editingSelf() ? ('admin.users.ownRole' | transloco) : null"
+          />
+
+          <div
+            class="radio-field"
+            [class.radio-field--invalid]="
+              form.controls.gender.touched && form.controls.gender.invalid
+            "
+          >
+            <span class="radio-field__label" id="user-gender-label"
+              >{{ 'admin.users.gender' | transloco
+              }}<span class="radio-field__required" aria-hidden="true">*</span></span
+            >
+            <div class="radio-field__box">
+              <mat-radio-group
+                formControlName="gender"
+                aria-labelledby="user-gender-label"
+                class="radio-field__options"
+                required
+              >
+                @for (gender of genders; track gender) {
+                  <mat-radio-button [value]="gender">{{
+                    'admin.users.genders.' + (gender === 'N/A' ? 'other' : gender) | transloco
+                  }}</mat-radio-button>
+                }
+              </mat-radio-group>
+            </div>
+            @if (form.controls.gender.touched && form.controls.gender.invalid) {
+              <p class="radio-field__error" role="alert">
+                {{ form.controls.gender.errors | validationMessage }}
+              </p>
+            }
+          </div>
+        </div>
+      </div>
+
+      @if (depth() > 0) {
+        <fieldset class="group">
+          <legend class="group__title">{{ 'admin.users.area' | transloco }}</legend>
+          <app-location-fields [controls]="form.controls" [cascade]="location" [levels]="depth()" />
+
+          @if (needsCenter()) {
+            @if (centers.error(); as error) {
+              <app-error-state [error]="error" (retry)="centers.reload()" />
+            } @else {
+              <app-select-field
+                class="center-field"
+                formControlName="anganwadi_id"
+                [label]="'childForm.center' | transloco"
+                [options]="centerChoices()"
+                [hint]="
+                  !form.controls.sector.value
+                    ? ('admin.users.chooseSectorFirst' | transloco)
+                    : !centerOptions().length
+                      ? ('admin.users.noCentersInSector' | transloco)
+                      : null
+                "
+              />
+            }
+          }
+        </fieldset>
+      }
+
+      <div class="form-actions">
+        <button mat-stroked-button type="button" [disabled]="saving()" (click)="cancel()">
+          {{ 'common.cancel' | transloco }}
+        </button>
+        <button mat-flat-button type="submit" [disabled]="saving()">
+          @if (saving()) {
+            <mat-spinner diameter="20" aria-hidden="true" />
+          } @else {
+            <mat-icon svgIcon="check" aria-hidden="true" />
+          }
+          {{
+            (saving() ? 'childForm.saving' : isEdit() ? 'admin.users.update' : 'admin.users.create')
+              | transloco
+          }}
+        </button>
+      </div>
+    </form>
+  }
+</div>

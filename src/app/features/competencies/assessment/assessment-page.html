@@ -1,0 +1,390 @@
+<div class="page">
+  <app-page-header
+    [backLink]="backLink()"
+    [backLabel]="
+      (returnLink() ? 'assessment.backToDashboard' : 'assessment.backToCompetency') | transloco
+    "
+  >
+    <span pageTitle>
+      @if (competency.data(); as c) {
+        {{ 'assessment.title' | transloco: { name: (c | competencyName) } }}
+      } @else {
+        {{ 'assessment.titleGeneric' | transloco }}
+      }
+    </span>
+    @if (pickedCenter(); as center) {
+      <span pageSubtitle>{{ center.name }}</span>
+    }
+    @if (!isWorker() && centerId() !== null && step() === 'select' && !submitting()) {
+      <button pageActions mat-button type="button" (click)="changeCenter()">
+        <mat-icon svgIcon="center" aria-hidden="true" />
+        {{ 'common.changeCenter' | transloco }}
+      </button>
+    }
+  </app-page-header>
+
+  @if (competency.error(); as error) {
+    <app-error-state [error]="error" (retry)="competency.reload()" />
+  } @else if (!competency.loading() && competency.data() === undefined && !competency.error()) {
+    <app-state-message
+      icon="not-found"
+      [title]="'competencyDetail.notFound' | transloco"
+      [message]="'competencyDetail.notFoundMessage' | transloco"
+    />
+  } @else if (centerId() === null) {
+    @if (isWorker()) {
+      <app-state-message
+        icon="center"
+        tone="error"
+        [title]="'assessment.noCenterTitle' | transloco"
+        [message]="'assessment.noCenterMessage' | transloco"
+      />
+    } @else {
+      <app-center-picker
+        intro="assessment.pickCenterIntro"
+        [value]="pickedCenter()?.id ?? null"
+        (picked)="pickedCenter.set($event)"
+      />
+    }
+  } @else {
+    <ol class="stepper" [attr.aria-label]="'assessment.steps' | transloco">
+      <li
+        id="step-select"
+        tabindex="-1"
+        class="stepper__item"
+        [class.is-current]="step() === 'select'"
+        [attr.aria-current]="step() === 'select' ? 'step' : null"
+      >
+        <span class="stepper__number" aria-hidden="true">1</span>
+        {{ 'assessment.stepChoose' | transloco }}
+      </li>
+      <li
+        class="stepper__item"
+        [class.is-current]="step() === 'record'"
+        [attr.aria-current]="step() === 'record' ? 'step' : null"
+      >
+        <span class="stepper__number" aria-hidden="true">2</span>
+        {{ 'assessment.stepRecord' | transloco }}
+      </li>
+    </ol>
+
+    @if (!data.data() && data.error(); as error) {
+      <app-error-state [error]="error" (retry)="data.reload()" />
+    } @else if (!data.data() || !competency.data()) {
+      <app-skeleton variant="checklist" [count]="5" />
+    } @else {
+      @if (data.error()) {
+        <div class="refresh-error" role="alert">
+          <mat-icon svgIcon="warning" aria-hidden="true" />
+          <span>{{ 'assessment.refreshFailed' | transloco }}</span>
+          <button mat-button type="button" (click)="data.reload()">
+            {{ 'common.refresh' | transloco }}
+          </button>
+        </div>
+      }
+      @if (step() === 'select') {
+        <!-- Step 1 -->
+        <h2 class="block__title">{{ 'assessment.selectTitle' | transloco }}</h2>
+        <p class="block__intro">
+          {{
+            'assessment.selectIntro' | transloco: { name: (competency.data()! | competencyName) }
+          }}
+        </p>
+        @if (!counts().all) {
+          <app-state-message
+            icon="children"
+            [title]="'assessment.noChildren' | transloco"
+            [message]="'assessment.noChildrenMessage' | transloco"
+          />
+        } @else {
+          <div class="toolbar">
+            @if (!isWorker()) {
+              <app-text-field
+                class="toolbar__search"
+                type="search"
+                icon="search"
+                hideLabel
+                [label]="'assessment.search' | transloco"
+                [placeholder]="'assessment.searchPlaceholder' | transloco"
+                [(value)]="query"
+              />
+            }
+            <mat-button-toggle-group
+              class="toolbar__filter"
+              [value]="listFilter()"
+              (change)="listFilter.set($event.value)"
+              [attr.aria-label]="'assessment.filterLabel' | transloco"
+              hideSingleSelectionIndicator
+            >
+              <mat-button-toggle value="all">{{
+                'assessment.filterAll' | transloco: { count: counts().all }
+              }}</mat-button-toggle>
+              <mat-button-toggle value="todo">{{
+                'assessment.filterTodo' | transloco: { count: counts().todo }
+              }}</mat-button-toggle>
+              <mat-button-toggle value="done">{{
+                'assessment.filterDone' | transloco: { count: counts().done }
+              }}</mat-button-toggle>
+            </mat-button-toggle-group>
+          </div>
+
+          <div class="list-bar">
+            @if (selectable().length) {
+              <mat-checkbox
+                class="select-all"
+                [checked]="allSelected()"
+                [indeterminate]="someSelected()"
+                [disabled]="data.loading()"
+                (change)="toggleAll($event.checked)"
+              >
+                {{ 'assessment.selectAll' | transloco: { count: selectable().length } }}
+              </mat-checkbox>
+            }
+            @if (withResults().length) {
+              <button
+                mat-stroked-button
+                type="button"
+                class="details-all"
+                (click)="setAllDetails(!allDetailsOpen())"
+              >
+                <mat-icon
+                  [svgIcon]="allDetailsOpen() ? 'unfold-less' : 'unfold-more'"
+                  aria-hidden="true"
+                />
+                {{
+                  (allDetailsOpen() ? 'assessment.hideAllDetails' : 'assessment.showAllDetails')
+                    | transloco
+                }}
+              </button>
+            }
+          </div>
+          <app-legend class="legend" [items]="legend" />
+
+          <!-- A line per child: a tile per assessment; age, height, weight and remarks open
+               under the tiles. -->
+          <div class="board">
+            <div class="board__head" aria-hidden="true">
+              <span class="board__child">{{ 'assessment.columnChild' | transloco }}</span>
+              <span class="board__sessions">
+                @for (n of [1, 2, 3, 4]; track n) {
+                  <span>{{ 'assessment.sessionN' | transloco: { n } }}</span>
+                }
+              </span>
+            </div>
+            <ul class="board__rows">
+              @for (p of visible(); track p.child.id) {
+                <li>
+                  <app-assessment-child-row
+                    [progress]="p"
+                    [selected]="selected().has(p.child.id)"
+                    [disabled]="data.loading()"
+                    [open]="detailsOpen().has(p.child.id)"
+                    [measured]="measured()"
+                    (selectedChange)="toggle(p.child.id, $event)"
+                    (toggled)="toggleDetails(p.child.id)"
+                  />
+                </li>
+              } @empty {
+                <li class="board__empty">{{ 'assessment.noMatch' | transloco }}</li>
+              }
+            </ul>
+          </div>
+
+          <div class="sticky-actions">
+            <span class="selection-count" aria-live="polite">
+              @if (chosen().length) {
+                {{ 'assessment.selectedCount' | plural: chosen().length }}
+              } @else {
+                {{ 'assessment.noneSelected' | transloco }}
+              }
+            </span>
+            <button
+              mat-flat-button
+              type="button"
+              [disabled]="!chosen().length || data.loading()"
+              (click)="continue()"
+            >
+              {{ 'assessment.continue' | transloco }}
+              <mat-icon svgIcon="arrow-right" iconPositionEnd aria-hidden="true" />
+            </button>
+          </div>
+        }
+      } @else {
+        <!-- Step 2 -->
+        <!-- Locked while saving, so nothing changes under a save in progress. -->
+        <fieldset class="record-step" [disabled]="submitting()">
+          <h2 id="record-title" class="block__title" tabindex="-1">
+            {{ 'assessment.levelTitle' | transloco }}
+          </h2>
+          <p class="block__intro">{{ 'assessment.levelIntro' | transloco }}</p>
+          <section class="block" aria-labelledby="who-title">
+            <h3 id="who-title" class="block__title block__title--sub" tabindex="-1">
+              {{ 'assessment.recordingFor' | plural: chosen().length }}
+            </h3>
+            <ul class="chips">
+              @for (p of chosen(); track p.child.id) {
+                <li class="chip">
+                  <span>{{ p.child.name }}</span>
+                  <span class="chip__session">{{
+                    'assessment.sessionShort' | transloco: { n: p.nextSession }
+                  }}</span>
+                  <button
+                    mat-icon-button
+                    type="button"
+                    class="chip__remove"
+                    [attr.aria-label]="'assessment.removeChild' | transloco: { name: p.child.name }"
+                    (click)="remove(p.child.id, true)"
+                  >
+                    <mat-icon svgIcon="close" aria-hidden="true" />
+                  </button>
+                </li>
+              }
+            </ul>
+            <p class="date-line">
+              <mat-icon svgIcon="calendar" aria-hidden="true" />
+              {{ 'assessment.dateLine' | transloco: { date: (today() | appDate: 'long') } }}
+            </p>
+          </section>
+
+          <fieldset
+            class="block levels"
+            [class.levels--error]="levelError()"
+            aria-describedby="level-error"
+          >
+            <legend id="level-legend" class="block__title">
+              {{ 'assessment.chooseLevel' | transloco }}
+            </legend>
+            <div class="level-options">
+              @for (lvl of levels; track lvl) {
+                <label
+                  class="level-option"
+                  [class.is-checked]="level() === lvl"
+                  [style.--level-color]="'var(--level-' + lvl + ')'"
+                  [style.--level-soft]="'var(--level-' + lvl + '-soft)'"
+                >
+                  <input
+                    type="radio"
+                    name="level"
+                    [value]="lvl"
+                    [checked]="level() === lvl"
+                    (change)="chooseLevel(lvl)"
+                  />
+                  <span class="level-option__head">
+                    <span class="level-option__dot" aria-hidden="true"></span>
+                    {{ 'levels.' + lvl + '.label' | transloco }}
+                  </span>
+                  <span class="level-option__text">{{ rubricKey()(lvl) | transloco }}</span>
+                </label>
+              }
+            </div>
+            <p id="level-error" class="field-error" role="alert">
+              @if (levelError()) {
+                {{ 'assessment.levelRequired' | transloco }}
+              }
+            </p>
+          </fieldset>
+
+          @if (measured()) {
+            <section class="block" aria-labelledby="measure-title">
+              <h3 id="measure-title" class="block__title block__title--sub">
+                {{ 'assessment.measurementsTitle' | transloco }}
+              </h3>
+              <ul class="measurements">
+                @for (p of chosen(); track p.child.id) {
+                  @let last = lastMeasured().get(p.child.id);
+                  @if (measurementGroup(p.child.id); as group) {
+                    <li class="measurement" [formGroup]="group">
+                      <span class="measurement__name">{{ p.child.name }}</span>
+                      <app-text-field
+                        formControlName="height"
+                        inputmode="decimal"
+                        [label]="'assessment.height' | transloco"
+                        [hint]="
+                          last?.heightCm
+                            ? ('assessment.lastValue' | transloco: { value: last?.heightCm })
+                            : null
+                        "
+                      />
+                      <app-text-field
+                        formControlName="weight"
+                        inputmode="decimal"
+                        [label]="'assessment.weight' | transloco"
+                        [hint]="
+                          last?.weightKg
+                            ? ('assessment.lastValue' | transloco: { value: last?.weightKg })
+                            : null
+                        "
+                      />
+                    </li>
+                  }
+                }
+              </ul>
+            </section>
+          }
+
+          <section class="block" aria-labelledby="remarks-title">
+            <h3 id="remarks-title" class="block__title block__title--sub">
+              {{ 'assessment.remarksTitle' | transloco }}
+            </h3>
+            <app-text-field
+              rows="3"
+              counter
+              [formControl]="remarks"
+              [label]="'assessment.remarks' | transloco"
+              [placeholder]="'assessment.remarksPlaceholder' | transloco"
+              [maxlength]="remarksMax"
+              [hint]="'assessment.remarksHint' | transloco"
+            />
+          </section>
+        </fieldset>
+
+        <div role="alert">
+          @if (failures().length) {
+            <section class="failures">
+              <h2 class="failures__title">
+                <mat-icon svgIcon="error" aria-hidden="true" />
+                {{ 'assessment.failedTitle' | plural: failures().length }}
+              </h2>
+              <ul>
+                @for (f of failures(); track f.childId) {
+                  <li>
+                    <strong>{{ f.name }}</strong
+                    >: {{ f.message }}
+                  </li>
+                }
+              </ul>
+              <p>{{ 'assessment.failedHint' | transloco }}</p>
+            </section>
+          }
+        </div>
+
+        <div class="sticky-actions">
+          <button mat-stroked-button type="button" [disabled]="submitting()" (click)="back()">
+            <mat-icon svgIcon="arrow-left" aria-hidden="true" />
+            {{ 'assessment.backToChildren' | transloco }}
+          </button>
+          <button
+            mat-flat-button
+            type="button"
+            [disabled]="submitting() || data.loading()"
+            (click)="save()"
+          >
+            @if (submitting()) {
+              <mat-spinner diameter="20" aria-hidden="true" />
+            } @else {
+              <mat-icon svgIcon="check" aria-hidden="true" />
+            }
+            {{
+              (submitting()
+                ? 'assessment.saving'
+                : failures().length
+                  ? 'assessment.retry'
+                  : 'assessment.save'
+              ) | transloco
+            }}
+          </button>
+        </div>
+      }
+    }
+  }
+</div>

@@ -1,0 +1,331 @@
+@use 'mixins' as *;
+
+:host {
+  display: block;
+}
+
+// The wheel fills its column: its own drawing reaches the edges, and the competencies fan out
+// inside it, so it needs no margin. Beside the text it keeps to the right edge (in line with
+// the closing words below), so any spare width is the gap between text and wheel.
+.wheel {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 640px;
+  margin-inline: auto;
+
+  @include up(md) {
+    max-width: 420px;
+    margin-inline-end: 0;
+  }
+}
+
+.wheel__glow {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: 50%;
+  width: 115%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+
+  background: radial-gradient(
+    circle,
+    rgb(255 255 255 / 96%) 0%,
+    rgb(255 240 235 / 82%) 38%,
+    rgb(219 218 255 / 38%) 62%,
+    rgb(255 224 212 / 12%) 76%,
+    transparent 100%
+  );
+
+  filter: blur(12px);
+}
+
+.wheel__svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-family: var(--font-sans);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.segment {
+  stroke: #fff;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  transition:
+    opacity 0.25s ease,
+    stroke-width 0.25s ease,
+    filter 0.25s ease;
+}
+
+.segment--domain {
+  filter: drop-shadow(0 2px 3px rgb(48 46 85 / 10%));
+}
+
+// Domains
+
+.domain__content {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  transition: transform 0.3s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.domain__icon {
+  display: block;
+  opacity: 0.98;
+  filter: brightness(0) invert(1);
+  pointer-events: none;
+}
+
+.domain {
+  transform-origin: 250px 250px;
+  transition: transform 0.25s ease;
+  outline: none;
+
+  &.is-selected {
+    transform: scale(0.99);
+  }
+}
+
+.domain,
+.track,
+.zoom-disc {
+  cursor: pointer;
+}
+
+// Never seen: only there for the pointer.
+.track {
+  fill: transparent;
+}
+
+// Wider screens: the domains draw in, and their labels move with them, to make room for the
+// competencies. Browsers that can't animate the shape (Safari) change both at once.
+$morph: 0.3s cubic-bezier(0.2, 0, 0, 1);
+
+.label--domain {
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+
+.morphs {
+  .segment--domain {
+    transition:
+      d $morph,
+      opacity 0.25s ease;
+  }
+
+  .label--domain {
+    transition:
+      fill 0.25s ease,
+      transform $morph;
+  }
+
+  // From a closed wheel, the competencies wait for the domains to make room.
+  &.is-opening .competency--fan {
+    animation-delay: calc(0.12s + var(--i, 0) * 45ms);
+  }
+}
+
+// Competencies: they open out from the centre one after another, round the wheel.
+
+.competency {
+  outline: none;
+  transform-origin: 250px 250px;
+  animation: competency-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+.is-linked .competency {
+  cursor: pointer;
+}
+
+@keyframes competency-in {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+}
+
+// First view: the domains turn in from the centre one after another, and the hub follows,
+// so the wheel reads as separate pieces to choose from.
+
+.hub,
+.label--hub {
+  transform-origin: 250px 250px;
+}
+
+.is-entering {
+  .domain {
+    animation: domain-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+
+  .hub,
+  .label--hub {
+    animation: hub-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.45s backwards;
+  }
+}
+
+@keyframes domain-in {
+  from {
+    opacity: 0;
+    transform: scale(0.55) rotate(-24deg);
+  }
+}
+
+@keyframes hub-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+// Until the wheel is first used, each domain in turn lifts and brightens a little, round
+// the wheel (one domain a second, three rounds), to show the domains can be pointed at or
+// tapped. The first pointer, tap or key on the wheel stops it.
+
+.is-idle .domain {
+  animation: peek 6s ease-in-out 3;
+  animation-delay: calc(0.4s + var(--i, 0) * 1s);
+
+  .segment {
+    animation: peek-glow 6s ease-in-out 3;
+    animation-delay: inherit;
+  }
+}
+
+@keyframes peek {
+  0%,
+  16%,
+  100% {
+    transform: scale(1);
+  }
+
+  8% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes peek-glow {
+  0%,
+  16%,
+  100% {
+    filter: none;
+  }
+
+  8% {
+    filter: brightness(1.12) drop-shadow(0 4px 10px rgb(0 0 0 / 22%));
+  }
+}
+
+@media (hover: hover) {
+  .domain:hover .segment,
+  .is-linked .competency:hover .segment {
+    filter: brightness(1.07);
+  }
+
+  // A competency under the pointer comes forward a little: it's the thing to click.
+  .is-linked .competency:hover {
+    transform: scale(1.025);
+    transition: transform 0.15s ease;
+  }
+
+  .has-selection .domain.is-dimmed:hover .segment {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .domain,
+  .segment,
+  .label,
+  .morphs .segment--domain,
+  .morphs .label--domain {
+    transition: none;
+  }
+
+  .competency,
+  .domain,
+  .domain .segment,
+  .hub,
+  .label--hub {
+    animation: none;
+  }
+}
+
+.segment {
+  stroke: #fff;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  transition:
+    opacity 0.25s ease,
+    stroke-width 0.25s ease,
+    filter 0.25s ease;
+}
+
+// Selected domain: thicker white outline and subtle elevation.
+.segment--selected {
+  stroke: #fff;
+  stroke-width: 5;
+  filter: drop-shadow(0 3px 8px rgb(0 0 0 / 16%));
+}
+
+// Keyboard focus: a thick ring in the focus colour around the segment.
+.domain:focus-visible .segment,
+.competency:focus-visible .segment,
+.zoom-disc:focus-visible circle {
+  stroke: var(--color-focus);
+  stroke-width: 5;
+}
+
+.label {
+  pointer-events: none;
+  font-weight: 400;
+  transition: fill 0.25s ease;
+}
+
+.label--domain {
+  fill: #fff;
+  letter-spacing: 0.01em;
+}
+
+.label--competency {
+  fill: var(--color-text-strong);
+}
+
+.hub {
+  fill: var(--color-text-strong);
+  stroke: #fff;
+  stroke-width: 3;
+}
+
+.label--hub {
+  fill: #fff;
+  font-weight: 700;
+}
+
+// A zoomed-in domain (phones)
+
+.zoom-disc {
+  outline: none;
+
+  circle {
+    stroke: #fff;
+    stroke-width: 3;
+  }
+}
+
+.close-mark {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  pointer-events: none;
+}

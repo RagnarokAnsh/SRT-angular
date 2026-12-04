@@ -1,0 +1,112 @@
+<app-page-header>
+  <span pageTitle>{{ title() }}</span>
+  @if (center(); as c) {
+    <span pageSubtitle class="subtitle">
+      @if (mode() === 'worker') {
+        {{ c.name }}
+      } @else {
+        {{ 'dashboard.area.unit.center' | transloco }}
+        @if (c.code) {
+          · {{ c.code }}
+        }
+        @if (c.workers.length) {
+          · {{ 'dashboard.center.worker' | transloco: { name: c.workers.join(', ') } }}
+        }
+      }
+    </span>
+  }
+  <ng-container ngProjectAs="[pageActions]">
+    <ng-content select="[headerActions]" />
+  </ng-container>
+  @if (view() && !report()) {
+    <button
+      pageActions
+      mat-stroked-button
+      type="button"
+      class="export"
+      [disabled]="exporting() || loader.loading()"
+      [attr.aria-label]="'dashboard.export.button' | transloco"
+      (click)="export()"
+    >
+      <mat-icon svgIcon="excel" aria-hidden="true" />
+      {{ 'dashboard.export.label' | transloco }}
+    </button>
+  }
+</app-page-header>
+
+@if (loader.error(); as error) {
+  <app-error-state [error]="error" (retry)="loader.reload()" />
+} @else if (!index()) {
+  <app-skeleton variant="form" [count]="1" />
+  <app-skeleton variant="tiles" [count]="4" />
+  <app-skeleton variant="rows" [count]="4" />
+} @else if (!index()!.children.length) {
+  <app-state-message
+    icon="children"
+    [title]="'assessment.noChildren' | transloco"
+    [message]="'assessment.noChildrenMessage' | transloco"
+  />
+} @else if (!view()) {
+  <app-state-message
+    icon="assessment"
+    [title]="'dashboard.noResults.title' | transloco"
+    [message]="'dashboard.noResults.message' | transloco"
+  >
+    @if (mode() === 'worker') {
+      <a mat-flat-button routerLink="/competencies">
+        <mat-icon svgIcon="assessment" aria-hidden="true" />
+        {{ 'dashboard.noResults.start' | transloco }}
+      </a>
+    }
+  </app-state-message>
+} @else if (report(); as report) {
+  <app-child-report
+    [report]="report"
+    [chosen]="view()!.chosen"
+    [canAssess]="mode() === 'worker'"
+    (back)="closeChild()"
+  />
+} @else {
+  @let v = view()!;
+  <div class="content" [class.is-refreshing]="loader.loading()">
+    <app-session-select
+      [available]="index()!.sessions"
+      [underway]="underway()"
+      [value]="v.chosen"
+      (picked)="setSessions($event)"
+    />
+    <!-- <app-stats-strip [stats]="stats()" (activate)="showStat($event)" /> -->
+    <app-dash-tabs
+      [tabs]="tabs()"
+      [value]="activeTab()"
+      [label]="'dashboard.tabs.label' | transloco"
+      (picked)="setTab($event)"
+    />
+
+    <div
+      class="panel"
+      id="dashboard-panel"
+      role="tabpanel"
+      [attr.aria-labelledby]="'dashboard-tab-' + activeTab()"
+    >
+      @switch (activeTab()) {
+        @case ('children') {
+          <app-children-tab
+            [rows]="v.children"
+            [chosen]="v.chosen"
+            [(filter)]="childFilter"
+            [canAssess]="mode() === 'worker'"
+            (open)="openChild($event)"
+            (assess)="openChild($event, true)"
+          />
+        }
+        @case ('skills') {
+          <app-skills-tab [skills]="v.skills" (openChild)="openChild($event)" />
+        }
+        @default {
+          <app-overview-tab [view]="v" />
+        }
+      }
+    </div>
+  </div>
+}

@@ -1,0 +1,94 @@
+<app-page-header>
+  <span pageTitle>{{ data()?.area?.name || ('dashboard.title' | transloco) }}</span>
+  @if (subtitle()) {
+    <span pageSubtitle class="subtitle">
+      {{ subtitle() }}
+    </span>
+  }
+  <ng-container ngProjectAs="[pageActions]">
+    <ng-content select="[headerActions]" />
+  </ng-container>
+  @if (view()) {
+    <button
+      pageActions
+      mat-stroked-button
+      type="button"
+      class="export"
+      [disabled]="exporting() || loader.loading()"
+      [attr.aria-label]="'dashboard.export.button' | transloco"
+      (click)="export()"
+    >
+      <mat-icon svgIcon="excel" aria-hidden="true" />
+      {{ 'dashboard.export.label' | transloco }}
+    </button>
+  }
+</app-page-header>
+
+@if (notReady()) {
+  <app-state-message
+    icon="chart-box"
+    [title]="'dashboard.area.notReady.title' | transloco"
+    [message]="'dashboard.area.notReady.message' | transloco"
+  />
+} @else if (loader.error(); as error) {
+  <app-error-state [error]="error" (retry)="loader.reload()" />
+} @else if (!data()) {
+  <app-skeleton variant="form" [count]="1" />
+  <app-skeleton variant="tiles" [count]="4" />
+  <app-skeleton variant="rows" [count]="4" />
+} @else if (!data()!.units.length) {
+  <app-state-message icon="center" [title]="'dashboard.area.empty' | transloco" />
+} @else if (!view()) {
+  <app-state-message
+    icon="assessment"
+    [title]="'dashboard.noResults.title' | transloco"
+    [message]="'dashboard.noResults.message' | transloco"
+  />
+} @else {
+  @let v = view()!;
+  @let d = data()!;
+  <div class="content" [class.is-refreshing]="loader.loading()">
+    <app-session-select
+      [available]="available()"
+      [underway]="underway()"
+      [value]="v.chosen"
+      (picked)="setSessions($event)"
+    />
+    <app-stats-strip [stats]="stats()" (activate)="showStat($event)" />
+    <app-dash-tabs
+      [tabs]="tabs()"
+      [value]="activeTab()"
+      [label]="'dashboard.tabs.label' | transloco"
+      (picked)="setTab($event)"
+    />
+
+    <div
+      class="panel"
+      id="dashboard-panel"
+      role="tabpanel"
+      [attr.aria-labelledby]="'dashboard-tab-' + activeTab()"
+    >
+      @switch (activeTab()) {
+        @case ('progress') {
+          <app-progress-tab
+            [view]="v"
+            [domains]="domains()"
+            [areaLevel]="d.area.level"
+            [unitLevel]="d.unitLevel"
+            [chosen]="v.chosen.sessions"
+            (open)="opened.emit($event)"
+          />
+        }
+        @default {
+          <app-units-tab
+            [units]="v.units"
+            [needSupport]="v.needSupport"
+            [unitLevel]="d.unitLevel"
+            [(filter)]="unitFilter"
+            (open)="opened.emit($event)"
+          />
+        }
+      }
+    </div>
+  </div>
+}

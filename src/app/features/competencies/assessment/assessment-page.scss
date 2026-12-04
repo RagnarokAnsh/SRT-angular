@@ -1,0 +1,433 @@
+@use 'mixins' as *;
+
+// Steps
+
+.stepper {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-5);
+  padding: 0;
+  list-style: none;
+}
+
+.stepper__item {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+
+  &.is-current {
+    background: var(--color-primary-soft);
+    color: var(--color-on-primary-soft);
+  }
+}
+
+.stepper__number {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  font-size: var(--text-xs);
+
+  .is-current & {
+    background: var(--color-primary-strong);
+    color: #fff;
+  }
+}
+
+.center-picker {
+  max-width: 520px;
+  padding: var(--space-5);
+}
+
+// Step 1
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.toolbar__search {
+  flex: 1 1 260px;
+}
+
+.toolbar__filter {
+  flex: 0 1 auto;
+  max-width: 100%;
+  overflow-x: auto;
+  --mat-standard-button-toggle-height: 40px;
+
+  @include down(sm) {
+    width: 100%;
+
+    mat-button-toggle {
+      flex: 1 1 0;
+    }
+  }
+}
+
+// Select all on the left, show/hide all details on the right.
+.list-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  margin: var(--space-2) 0;
+}
+
+.select-all {
+  margin-inline-start: -8px;
+  font-weight: 600;
+}
+
+.details-all {
+  margin-inline-start: auto;
+}
+
+.legend {
+  margin-bottom: var(--space-3);
+}
+
+// One card, a line per child, lines between them. On wide screens the rows share these
+// columns with the header: child, the four assessments, the details button.
+.board {
+  @include card;
+
+  --board-columns: minmax(180px, 1.1fr) minmax(0, 4fr) 40px;
+
+  overflow: hidden;
+}
+
+.board__head {
+  display: none;
+
+  @include up(md) {
+    display: grid;
+    grid-template-columns: var(--board-columns);
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3) var(--space-2) var(--space-1);
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-surface-muted);
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    font-weight: 700;
+  }
+}
+
+// Lined up with the names (after the tick box).
+.board__child {
+  padding-inline-start: 40px;
+}
+
+.board__sessions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.board__rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li + li {
+    border-top: 1px solid var(--color-border);
+  }
+}
+
+.board__empty {
+  padding: var(--space-6);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.selection-count {
+  align-self: center;
+  margin-inline-end: auto;
+  color: var(--color-text-strong);
+  font-weight: 600;
+
+  @include down(sm) {
+    flex: 0 0 auto !important;
+  }
+}
+
+// Step 2
+
+.block {
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  border: 0;
+}
+
+.block__title {
+  margin-bottom: var(--space-3);
+  padding: 0;
+  color: var(--color-text-strong);
+  font-size: var(--heading-card);
+  font-weight: 700;
+}
+
+.block__title--sub {
+  font-size: var(--heading-sub);
+}
+
+.block__intro {
+  margin-top: calc(var(--space-2) * -1);
+  color: var(--color-text-muted);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 2px 2px 2px var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  font-weight: 600;
+}
+
+.chip__session {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-secondary-soft);
+  color: var(--color-secondary-strong);
+  font-size: var(--text-xs);
+}
+
+.chip__remove {
+  --mat-icon-button-state-layer-size: 36px;
+
+  width: 36px !important;
+  height: 36px !important;
+  padding: 6px !important;
+}
+
+.date-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--color-text-muted);
+
+  mat-icon {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.level-options {
+  display: grid;
+  gap: var(--space-3);
+
+  @include up(sm) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include up(lg) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+// A box per level in the level's colour: the same tint as the legend, the tiles and the
+// dashboards.
+.level-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s,
+    box-shadow 0.15s;
+
+  &:hover {
+    border-color: var(--level-color);
+  }
+
+  // The chosen level: its colour around the box and a light tint of it inside.
+  &.is-checked {
+    border-color: var(--level-color);
+    background: color-mix(in srgb, var(--level-soft) 35%, white);
+    box-shadow: 0 0 0 2px var(--level-color);
+  }
+
+  &:has(input:focus-visible) {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  input {
+    @include visually-hidden;
+  }
+}
+
+.level-option__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-strong);
+  font-weight: 700;
+}
+
+// The radio: a ring in the level's colour, filled once chosen.
+.level-option__dot {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--level-color);
+  border-radius: 50%;
+  background: var(--color-surface);
+
+  .is-checked & {
+    background: var(--level-color);
+    box-shadow: inset 0 0 0 3px var(--color-surface);
+  }
+}
+
+.level-option__text {
+  color: var(--color-text);
+  font-size: var(--text-sm);
+}
+
+.levels--error .level-option {
+  border-color: var(--color-danger);
+}
+
+.field-error {
+  min-height: 1.5em;
+  margin: var(--space-2) 0 0;
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+}
+
+.measurements {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.measurement {
+  @include card;
+
+  display: grid;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+
+  @include up(sm) {
+    grid-template-columns: minmax(0, 1fr) 160px 160px;
+    align-items: start;
+  }
+}
+
+.measurement__name {
+  padding-top: var(--space-3);
+  color: var(--color-text-strong);
+  font-weight: 700;
+}
+
+.failures {
+  margin-bottom: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-soft);
+  color: #7f1d1d;
+
+  ul {
+    margin: var(--space-2) 0;
+    padding-inline-start: var(--space-5);
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.failures__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: inherit;
+  font-size: var(--heading-sub);
+
+  mat-icon {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.sticky-actions mat-spinner {
+  display: inline-block;
+  margin-inline-end: var(--space-2);
+  vertical-align: middle;
+  --mat-progress-spinner-active-indicator-color: currentColor;
+}
+
+.counter {
+  flex: none;
+  white-space: nowrap;
+}
+
+.refresh-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-warning-soft);
+  color: var(--color-on-warning-soft);
+
+  mat-icon {
+    flex: none;
+  }
+
+  span {
+    flex: 1 1 12rem;
+  }
+}
+
+.record-step {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#step-select:focus,
+#who-title:focus {
+  outline: none;
+}

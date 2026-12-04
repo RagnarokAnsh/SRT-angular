@@ -1,0 +1,172 @@
+<div class="page page--narrow">
+  <app-page-header backLink="/children" [backLabel]="'childForm.back' | transloco">
+    <span pageTitle>{{
+      (isEdit() ? 'childForm.editTitle' : 'childForm.addTitle') | transloco
+    }}</span>
+  </app-page-header>
+
+  @if (invalidId()) {
+    <app-state-message
+      icon="not-found"
+      [title]="'notFound.heading' | transloco"
+      [message]="'notFound.message' | transloco"
+    />
+  } @else if (unlinked()) {
+    <app-state-message
+      icon="center"
+      tone="error"
+      [title]="'assessment.noCenterTitle' | transloco"
+      [message]="'childForm.noCenter' | transloco"
+    />
+  } @else if (existing.error(); as error) {
+    <app-error-state [error]="error" (retry)="existing.reload()" />
+  } @else if (needsCenters() && centers.error(); as error) {
+    <app-error-state [error]="error" (retry)="centers.reload()" />
+  } @else if ((isEdit() && existing.loading()) || (needsCenters() && !centers.data())) {
+    <app-skeleton variant="form" [count]="8" />
+  } @else if (forbidden()) {
+    <app-state-message
+      icon="lock"
+      tone="error"
+      [title]="'childForm.forbiddenTitle' | transloco"
+      [message]="'childForm.forbiddenMessage' | transloco"
+    />
+  } @else {
+    <form class="form surface-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      @if (formError(); as message) {
+        <div class="form-error" role="alert">
+          <mat-icon svgIcon="error" aria-hidden="true" />
+          {{ message }}
+        </div>
+      }
+
+      <div class="group">
+        <div class="form-grid">
+          <app-text-field
+            formControlName="firstName"
+            required
+            [label]="'childForm.firstName' | transloco"
+            [placeholder]="'childForm.firstNamePlaceholder' | transloco"
+            [maxlength]="limits.firstNameMax"
+          />
+          <app-text-field
+            formControlName="lastName"
+            required
+            [label]="'childForm.lastName' | transloco"
+            [placeholder]="'childForm.lastNamePlaceholder' | transloco"
+            [maxlength]="limits.lastNameMax"
+          />
+
+          <app-text-field
+            formControlName="dateOfBirth"
+            type="date"
+            [label]="'childForm.dateOfBirth' | transloco"
+            [max]="latestBirth()"
+            [min]="earliestBirth()"
+            [hint]="
+              ageToday() ? ('childForm.ageToday' | transloco: { age: (ageToday() | age) }) : null
+            "
+          />
+
+          <div
+            class="radio-field"
+            [class.radio-field--invalid]="
+              form.controls.gender.touched && form.controls.gender.invalid
+            "
+          >
+            <span class="radio-field__label" id="gender-label"
+              >{{ 'childForm.gender' | transloco
+              }}<span class="radio-field__required" aria-hidden="true">*</span></span
+            >
+            <div class="radio-field__box">
+              <mat-radio-group
+                formControlName="gender"
+                aria-labelledby="gender-label"
+                class="radio-field__options"
+                required
+              >
+                @for (gender of genders; track gender) {
+                  <mat-radio-button [value]="gender">{{
+                    genderKey(gender) | transloco
+                  }}</mat-radio-button>
+                }
+              </mat-radio-group>
+            </div>
+            @if (form.controls.gender.touched && form.controls.gender.invalid) {
+              <p class="radio-field__error" role="alert">
+                {{ form.controls.gender.errors | validationMessage }}
+              </p>
+            }
+          </div>
+
+          <app-text-field
+            formControlName="language"
+            required
+            [label]="'childForm.language' | transloco"
+            [placeholder]="'childForm.languagePlaceholder' | transloco"
+            [maxlength]="limits.languageMax"
+          />
+
+          <app-text-field
+            formControlName="symbol"
+            required
+            [label]="'childForm.symbol' | transloco"
+            [placeholder]="'childForm.symbolPlaceholder' | transloco"
+            [maxlength]="limits.symbolMax"
+          />
+
+          <app-text-field
+            formControlName="heightCm"
+            required
+            inputmode="decimal"
+            [label]="'childForm.height' | transloco"
+            [placeholder]="'childForm.heightPlaceholder' | transloco"
+          />
+          <app-text-field
+            formControlName="weightKg"
+            required
+            inputmode="decimal"
+            [label]="'childForm.weight' | transloco"
+            [placeholder]="'childForm.weightPlaceholder' | transloco"
+          />
+        </div>
+      </div>
+
+      <fieldset class="group">
+        <legend class="group__title">{{ 'childForm.center' | transloco }}</legend>
+        @if (isWorker()) {
+          <p class="fixed-center">
+            <mat-icon svgIcon="center" aria-hidden="true" />
+            {{ ownCenterName() ?? ('childForm.yourCenter' | transloco) }}
+          </p>
+        } @else if (centers.error(); as error) {
+          <app-error-state [error]="error" (retry)="centers.reload()" />
+        } @else {
+          <app-select-field
+            formControlName="anganwadiId"
+            [label]="'childForm.chooseCenter' | transloco"
+            [options]="centerChoices()"
+            [hint]="centers.loading() && !centers.data() ? ('common.loading' | transloco) : null"
+          />
+        }
+      </fieldset>
+
+      <div class="form-actions">
+        <button mat-stroked-button type="button" [disabled]="saving()" (click)="cancel()">
+          {{ 'common.cancel' | transloco }}
+        </button>
+        <button mat-flat-button type="submit" [disabled]="saving() || unchanged()">
+          @if (saving()) {
+            <mat-spinner diameter="20" aria-hidden="true" />
+          } @else {
+            <mat-icon svgIcon="check" aria-hidden="true" />
+          }
+          {{
+            (saving() ? 'childForm.saving' : isEdit() ? 'childForm.save' : 'childForm.add')
+              | transloco
+          }}
+        </button>
+      </div>
+    </form>
+  }
+</div>

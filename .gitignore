@@ -40,3 +40,8 @@ testem.log
 # System files
 .DS_Store
 Thumbs.db
+
+
+# Environment files (API address for each build); copy src/environments/environment.example.ts
+/src/environments/environment.ts
+/src/environments/environment.prod.ts

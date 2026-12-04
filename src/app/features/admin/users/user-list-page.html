@@ -1,0 +1,97 @@
+<div class="page">
+  <app-page-header>
+    <span pageTitle>{{ 'admin.users.title' | transloco }}</span>
+    @if (loader.data(); as all) {
+      <span pageSubtitle>{{ 'admin.users.count' | plural: all.length }}</span>
+    }
+    <a pageActions mat-flat-button routerLink="/admin/users/new">
+      <mat-icon svgIcon="add" aria-hidden="true" />
+      {{ 'admin.users.add' | transloco }}
+    </a>
+  </app-page-header>
+
+  @if (loader.error(); as error) {
+    <app-error-state [error]="error" (retry)="loader.reload()" />
+  } @else if (loader.loading() && !loader.data()) {
+    <app-skeleton variant="rows" [count]="6" />
+  } @else {
+    <div class="toolbar">
+      <app-text-field
+        class="toolbar__search"
+        type="search"
+        icon="search"
+        hideLabel
+        [label]="'admin.users.search' | transloco"
+        [placeholder]="'admin.users.search' | transloco"
+        [(value)]="query"
+      />
+      <app-select-field
+        class="toolbar__filter"
+        hideLabel
+        [label]="'admin.users.role' | transloco"
+        [options]="roleFilterOptions"
+        [value]="roleFilter()"
+        (valueChange)="roleFilter.set($event ?? '')"
+      />
+    </div>
+
+    <ul class="list">
+      @for (row of pager.items(); track row.user.id) {
+        <li class="row">
+          <span class="avatar" aria-hidden="true">{{ initials(row.user.name) }}</span>
+          <div class="row__main">
+            <span class="row__name">
+              {{ row.user.name }}
+              @if (row.user.id === currentUserId()) {
+                <span class="you">{{ 'admin.users.you' | transloco }}</span>
+              }
+            </span>
+            <span class="row__meta">{{ row.user.email }}</span>
+            <span class="row__tags">
+              @if (row.role; as role) {
+                <span class="tag">{{ 'roles.' + role | transloco }}</span>
+              }
+              @if (row.place) {
+                <span class="row__place">{{ row.place }}</span>
+              }
+            </span>
+          </div>
+          <div class="row__actions">
+            <a
+              mat-icon-button
+              [routerLink]="['/admin/users', row.user.id, 'edit']"
+              [attr.aria-label]="'admin.users.editLabel' | transloco: { name: row.user.name }"
+            >
+              <mat-icon svgIcon="edit" aria-hidden="true" />
+            </a>
+            @if (row.user.id !== currentUserId()) {
+              <button
+                mat-icon-button
+                type="button"
+                class="row__delete"
+                [disabled]="deletions.isDeleting(row.user.id)"
+                [attr.aria-label]="'admin.users.deleteLabel' | transloco: { name: row.user.name }"
+                (click)="remove(row.user)"
+              >
+                <mat-icon svgIcon="delete" aria-hidden="true" />
+              </button>
+            } @else {
+              <span class="row__action-spacer" aria-hidden="true"></span>
+            }
+          </div>
+        </li>
+      } @empty {
+        <li class="list__empty">{{ 'admin.users.noMatch' | transloco }}</li>
+      }
+    </ul>
+    @if (pager.needed()) {
+      <mat-paginator
+        [length]="pager.total()"
+        [pageIndex]="pager.index()"
+        [pageSize]="pager.size()"
+        hidePageSize
+        (page)="pager.change($event)"
+      />
+    }
+  }
+</div>

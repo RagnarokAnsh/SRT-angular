@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="400" viewBox="0 0 380 400" fill="none">
+<title>Happy schoolgirl with pink bow waving</title>
+<desc>Friendly cartoon child with brown hair, pink bow, pink shirt and raised arms. Transparent background.</desc>
+<defs>
+ <linearGradient id="top" x1="140" y1="220" x2="235" y2="360" gradientUnits="userSpaceOnUse"><stop stop-color="#FF8FAD"/><stop offset="1" stop-color="#F4548B"/></linearGradient>
+</defs>
+<!-- hair behind body -->
+<path d="M96 153 Q73 85 119 56 Q153 31 194 53 Q242 39 273 83 Q298 124 269 195 L252 252 L119 250 L100 198Z" fill="#633A2C" stroke="#45271F" stroke-width="4"/>
+<path d="M118 189 Q91 231 109 275 L132 300 L147 260Z M251 185 Q279 225 266 269 L242 296 L229 256Z" fill="#754632" stroke="#45271F" stroke-width="4"/>
+<!-- arms raised -->
+<path d="M132 239 Q105 225 91 198 L69 166 Q61 155 50 162 Q39 169 47 182 L68 220 Q82 250 119 270Z" fill="#F2B47E" stroke="#B86B4A" stroke-width="4" stroke-linejoin="round"/>
+<path d="M248 239 Q274 223 290 195 L311 163 Q320 152 331 160 Q341 168 333 181 L312 220 Q298 250 260 270Z" fill="#F2B47E" stroke="#B86B4A" stroke-width="4" stroke-linejoin="round"/>
+<!-- hands -->
+<path d="M52 165 Q40 154 37 141 L32 125 Q30 116 37 114 Q44 112 47 122 L51 133 L48 116 Q47 107 54 106 Q62 106 62 116 L64 133 L67 120 Q70 112 77 116 Q83 120 78 130 L72 149 Q68 160 58 169Z" fill="#F2B47E" stroke="#B86B4A" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M328 163 Q340 152 343 139 L348 123 Q350 114 343 112 Q336 110 333 120 L329 131 L332 114 Q333 105 326 104 Q318 104 318 114 L316 131 L313 118 Q310 110 303 114 Q297 118 302 128 L308 147 Q312 158 322 167Z" fill="#F2B47E" stroke="#B86B4A" stroke-width="3.5" stroke-linejoin="round"/>
+<!-- body -->
+<path d="M137 222 Q164 207 190 216 Q217 208 243 228 L264 299 Q268 315 251 322 L238 327 L238 365 L137 365 L137 327 L121 322 Q105 315 111 299Z" fill="url(#top)" stroke="#B83D6B" stroke-width="4" stroke-linejoin="round"/>
+<!-- neck -->
+<path d="M163 188 L164 222 Q183 239 202 220 L201 188Z" fill="#D98B5B"/>
+<!-- face -->
+<ellipse cx="183" cy="142" rx="65" ry="72" fill="#F2B47E" stroke="#8E4A32" stroke-width="3"/>
+<!-- fringe -->
+<path d="M119 133 Q101 99 127 74 Q151 49 181 63 Q208 43 235 68 Q260 89 247 127 Q230 114 216 95 Q198 117 177 99 Q153 122 133 109Z" fill="#653B2B" stroke="#4B2A22" stroke-width="4" stroke-linejoin="round"/>
+<!-- pink bow -->
+<path d="M173 61 Q142 25 128 45 Q116 65 158 77Z" fill="#FF6E98" stroke="#D94172" stroke-width="3"/>
+<path d="M179 61 Q206 24 224 42 Q240 61 195 78Z" fill="#FF8EAF" stroke="#D94172" stroke-width="3"/>
+<circle cx="176" cy="64" r="9" fill="#FF4F83" stroke="#D94172" stroke-width="3"/>
+<!-- eyes and cheeks -->
+<path d="M143 138 Q155 130 165 138 M201 138 Q212 130 223 138" stroke="#5C3026" stroke-width="4.5" stroke-linecap="round"/>
+<path d="M145 148 Q154 160 163 148 M203 148 Q212 160 221 148" stroke="#2A2929" stroke-width="4.5" stroke-linecap="round"/>
+<ellipse cx="132" cy="168" rx="11" ry="7" fill="#EA8B78" opacity=".58"/><ellipse cx="234" cy="168" rx="11" ry="7" fill="#EA8B78" opacity=".58"/>
+<path d="M156 171 Q183 197 211 171 Q205 200 183 200 Q162 198 156 171Z" fill="#7D302A"/>
+<path d="M164 177 Q184 185 203 177 Q196 191 183 191 Q172 190 164 177Z" fill="#fff"/>
+<!-- shirt collar -->
+<path d="M160 220 L181 242 L201 220 L214 231 L200 252 L181 244 L164 252 L149 231Z" fill="#FFB4CA" stroke="#B83D6B" stroke-width="3"/>
+<!-- skirt -->
+<path d="M137 315 Q183 329 238 315 L251 366 L125 366Z" fill="#6B72D8" stroke="#454BA5" stroke-width="4"/>
+<path d="M137 330l-4 29M160 333l-1 27M184 334v26M208 331l3 29M231 326l8 34" stroke="#9095F0" stroke-width="3" stroke-linecap="round"/>
+<!-- shoes -->
+<path d="M127 365h40q4 13-8 17h-34q-8-8 2-17ZM196 365h41q11 9 1 17h-34q-12-4-8-17Z" fill="#E84D7F" stroke="#A8325B" stroke-width="3"/>
+</svg>

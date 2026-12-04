@@ -1,0 +1,118 @@
+@use '@angular/material' as mat;
+
+// Small adjustments on top of the Material theme.
+
+// Text and outlined buttons put brand-coloured text on the page background (#f8f4f3), where
+// the filled-button shade is only 4.3:1; the darker shade keeps it above 4.5:1 (WCAG AA).
+html {
+  --mat-button-text-label-text-color: var(--color-primary-stronger);
+  --mat-button-outlined-label-text-color: var(--color-primary-stronger);
+}
+
+.mat-mdc-form-field {
+  width: 100%;
+}
+
+// A select inside the app's field box (app-select-field, the dashboard's assessment
+// picker): it fills the box, so a tap anywhere in it opens the list; the box draws the frame.
+.mat-mdc-select.field-select {
+  --mat-select-trigger-text-size: var(--text-base);
+  --mat-select-trigger-text-line-height: 1.4;
+  --mat-select-enabled-trigger-text-color: var(--color-text-strong);
+  --mat-select-disabled-trigger-text-color: var(--color-text-muted);
+  --mat-select-placeholder-text-color: var(--color-text-muted);
+  --mat-select-enabled-arrow-color: var(--color-text-muted);
+  --mat-select-invalid-arrow-color: var(--color-danger);
+
+  display: flex;
+  flex: 1;
+  align-self: stretch;
+  min-width: 0;
+
+  .mat-mdc-select-trigger {
+    min-height: calc(var(--field-height) - 2px);
+    padding-inline: var(--field-padding);
+  }
+}
+
+// Icons are inline SVGs. Inline, the SVG sits on a text line as tall as the page's
+// line-height, and Material's `min-height: fit-content` on button icons grows the icon to
+// that line, leaving the glyph above the label's centre. As a block it has no text line.
+.mat-icon > svg {
+  display: block;
+}
+
+// Buttons: never shrink below a comfortable touch target.
+.mat-mdc-button-base {
+  min-height: 40px;
+}
+
+.mat-mdc-icon-button.mat-mdc-button-base {
+  --mat-icon-button-state-layer-size: 44px;
+  padding: 10px;
+  width: 44px;
+  height: 44px;
+  // Centre the icon whatever its size: on a text line it would sit low (the page's
+  // line-height is taller than the icon).
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+// Paginators sit on the page background under a list.
+.mat-mdc-paginator {
+  --mat-paginator-container-background-color: transparent;
+  margin-top: var(--space-2);
+}
+
+// Snack bar variants (see NotifyService).
+.app-snack {
+  --mat-snack-bar-button-color: #fff;
+
+  &.app-snack--success {
+    --mat-snack-bar-container-color: var(--color-success);
+  }
+
+  &.app-snack--error {
+    --mat-snack-bar-container-color: var(--color-danger);
+  }
+
+  &.app-snack--info {
+    --mat-snack-bar-container-color: var(--color-text-strong);
+  }
+
+  --mat-snack-bar-supporting-text-color: #fff;
+}
+
+// Keep snack bars above the bottom navigation on phones.
+@media (max-width: 899.98px) {
+  body.has-bottom-nav .mat-mdc-snack-bar-container {
+    margin-bottom: calc(var(--bottom-nav-height) + 12px + env(safe-area-inset-bottom));
+  }
+}
+
+// The numbers card of the dashboard's domain bars only shows: the pointer passes through it to
+// the bars beneath.
+.cdk-overlay-pane.bar-card-pane {
+  pointer-events: none;
+}
+
+.mat-mdc-dialog-container {
+  --mat-dialog-container-shape: var(--radius-xl);
+}
+
+.mat-mdc-menu-panel {
+  --mat-menu-container-shape: var(--radius-md);
+}
+
+// Tables: readable row height and wrapping cells.
+.mat-mdc-table {
+  --mat-table-row-item-outline-color: var(--color-border);
+  background: transparent;
+
+  .mat-mdc-header-cell {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+}

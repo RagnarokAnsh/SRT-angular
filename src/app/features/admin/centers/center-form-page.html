@@ -1,0 +1,74 @@
+<div class="page page--narrow">
+  <app-page-header backLink="/admin/centers" [backLabel]="'admin.centers.title' | transloco">
+    <span pageTitle>{{
+      (isEdit() ? 'admin.centers.editTitle' : 'admin.centers.addTitle') | transloco
+    }}</span>
+  </app-page-header>
+
+  @if (invalidId()) {
+    <app-state-message
+      icon="not-found"
+      [title]="'notFound.heading' | transloco"
+      [message]="'notFound.message' | transloco"
+    />
+  } @else if (existing.error(); as error) {
+    <app-error-state [error]="error" (retry)="existing.reload()" />
+  } @else if (isEdit() && existing.loading()) {
+    <app-skeleton variant="form" [count]="6" />
+  } @else {
+    <form class="form surface-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      @if (formError(); as message) {
+        <div class="form-error" role="alert">
+          <mat-icon svgIcon="error" aria-hidden="true" />
+          {{ message }}
+        </div>
+      }
+
+      <div class="group">
+        <div class="form-grid">
+          <app-text-field
+            formControlName="name"
+            required
+            [label]="'admin.centers.name' | transloco"
+            [maxlength]="limits.nameMax"
+            [placeholder]="'admin.centers.namePlaceholder' | transloco"
+          />
+          <app-text-field
+            formControlName="code"
+            required
+            autocapitalize="characters"
+            spellcheck="false"
+            [label]="'admin.centers.code' | transloco"
+            [maxlength]="limits.codeMax"
+            [placeholder]="'admin.centers.codePlaceholder' | transloco"
+          />
+        </div>
+      </div>
+
+      <div class="group">
+        <app-location-fields [controls]="form.controls" [cascade]="location" [levels]="5" />
+      </div>
+
+      <div class="form-actions">
+        <button mat-stroked-button type="button" [disabled]="saving()" (click)="cancel()">
+          {{ 'common.cancel' | transloco }}
+        </button>
+        <button mat-flat-button type="submit" [disabled]="saving()">
+          @if (saving()) {
+            <mat-spinner diameter="20" aria-hidden="true" />
+          } @else {
+            <mat-icon svgIcon="check" aria-hidden="true" />
+          }
+          {{
+            (saving()
+              ? 'childForm.saving'
+              : isEdit()
+                ? 'admin.centers.update'
+                : 'admin.centers.create'
+            ) | transloco
+          }}
+        </button>
+      </div>
+    </form>
+  }
+</div>

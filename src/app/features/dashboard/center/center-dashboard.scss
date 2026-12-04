@@ -1,0 +1,33 @@
+@use 'mixins' as *;
+
+:host {
+  display: block;
+}
+
+.subtitle {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+// Excel's green on the icon; the label stays in the text colour.
+.export mat-icon {
+  color: var(--color-success);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  transition: opacity 0.2s;
+
+  // Refetching keeps the current view, dimmed, instead of flashing skeletons.
+  &.is-refreshing {
+    opacity: 0.6;
+  }
+}
+
+.panel {
+  min-height: 40vh;
+}

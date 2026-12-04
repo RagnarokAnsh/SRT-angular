@@ -1,0 +1,97 @@
+<div class="login">
+  <aside class="art" aria-hidden="true">
+    <img
+      class="art__image"
+      src="assets/images/login-illustration.webp"
+      width="990"
+      height="370"
+      alt=""
+      fetchpriority="high"
+    />
+  </aside>
+
+  <div class="form-side">
+    <div class="card">
+      <h1 class="title">{{ 'login.heading' | transloco }}</h1>
+
+      @if (reasonKey(); as key) {
+        <div class="notice notice--info" role="status">
+          <mat-icon svgIcon="info" aria-hidden="true" />
+          <span>{{ key | transloco }}</span>
+        </div>
+      }
+
+      <div role="alert">
+        @if (failure(); as failure) {
+          <div class="notice notice--error">
+            <mat-icon svgIcon="error" aria-hidden="true" />
+            <span>
+              {{ failure.key | transloco }}
+              @if (failure.detail) {
+                <span class="notice__detail">({{ failure.detail }})</span>
+              }
+            </span>
+          </div>
+        }
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <app-text-field
+          formControlName="email"
+          type="email"
+          icon="email"
+          autocomplete="username"
+          inputmode="email"
+          autocapitalize="none"
+          spellcheck="false"
+          [label]="'login.email' | transloco"
+          [placeholder]="'login.emailPlaceholder' | transloco"
+          [readonly]="submitting()"
+        />
+
+        <!-- The password is cleared after a failed sign-in: its error shows once touched again. -->
+        <app-text-field
+          formControlName="password"
+          icon="lock"
+          autocomplete="current-password"
+          autocapitalize="none"
+          spellcheck="false"
+          [type]="showPassword() ? 'text' : 'password'"
+          [label]="'login.password' | transloco"
+          [placeholder]="'login.passwordPlaceholder' | transloco"
+          [readonly]="submitting()"
+          [hint]="capsLock() ? ('login.capsLock' | transloco) : null"
+          (keyup)="onPasswordKey($event)"
+          (keydown)="onPasswordKey($event)"
+        >
+          <button
+            fieldSuffix
+            mat-icon-button
+            type="button"
+            [attr.aria-label]="
+              (showPassword() ? 'login.hidePassword' : 'login.showPassword') | transloco
+            "
+            (click)="showPassword.set(!showPassword())"
+          >
+            <mat-icon [svgIcon]="showPassword() ? 'eye-off' : 'eye'" aria-hidden="true" />
+          </button>
+        </app-text-field>
+        <!-- Always present, so screen readers announce the warning when it appears. -->
+        <span class="visually-hidden" aria-live="polite">{{
+          capsLock() ? ('login.capsLock' | transloco) : ''
+        }}</span>
+
+        <mat-checkbox formControlName="remember">{{ 'login.remember' | transloco }}</mat-checkbox>
+
+        <button mat-flat-button type="submit" class="submit" [disabled]="submitting()">
+          @if (submitting()) {
+            <mat-spinner diameter="20" aria-hidden="true" />
+            {{ 'login.signingIn' | transloco }}
+          } @else {
+            {{ 'login.submit' | transloco }}
+          }
+        </button>
+      </form>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,131 @@
+// Design tokens. Brand colours are the app's original palette; the extra shades are
+// derived from it for states and for text contrast (WCAG AA).
+:root {
+  // Brand: primary orange-red
+  --color-primary: #f84525; // original brand colour: accents, highlights, focus
+  --color-primary-strong: #d63819; // original hover colour: filled buttons (AA with white text)
+  --color-primary-stronger: #b52f14; // pressed/hover on filled buttons
+  --color-primary-soft: #fde8e3;
+  --color-primary-softer: #fff4f1;
+  --color-on-primary-soft: #9a2a10; // text on primary-soft (6.6:1)
+
+  // Brand: secondary indigo
+  --color-secondary: #6366f1;
+  --color-secondary-strong: #4f46e5; // links and small text (AA)
+  --color-secondary-soft: #e8e9fe;
+
+  // Surfaces and text
+  --color-bg: #f8f4f3; // original background
+  --color-surface: #ffffff;
+  --color-surface-muted: #fbf8f7;
+  --color-surface-sunken: #f2ecea;
+  --color-text: #374151; // original text colour
+  --color-text-strong: #1f2937;
+  --color-text-muted: #5f6672;
+  --color-border: #e7e0dd;
+  --color-border-strong: #8a837e; // form field outlines (3:1 against white)
+
+  // Status
+  --color-success: #15803d;
+  --color-success-soft: #dcfce7;
+  --color-warning: #b45309;
+  --color-warning-soft: #fef3c7;
+  --color-on-warning-soft: #713f12;
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fee2e2;
+  --color-info: #0369a1;
+  --color-info-soft: #e0f2fe;
+
+  --color-focus: #6366f1;
+
+  // Assessment levels: strong colours (dashboard) and soft tints (cards); always dark text.
+  // Progressing is #fb612f everywhere, tint included (dark text on it: 4.9:1).
+  --level-beginning: #ffc534;
+  --level-beginning-soft: #ffd657;
+  --level-progressing: #fb612f;
+  --level-progressing-soft: #fb612f;
+  --level-advancing: #72be4d;
+  --level-advancing-soft: #afd588;
+  --level-schoolReady: #00abec;
+  --level-schoolReady-soft: #9fdff8;
+  --level-none: #e7e0dd;
+  --level-text: #1f2937;
+  // The level hues dark enough for text on white and on the card tints (at least 4.5:1):
+  // a child's name in the colour of their latest level.
+  --level-beginning-ink: #8a5a00;
+  --level-progressing-ink: #c2410c;
+  --level-advancing-ink: #3f7d1e;
+  --level-schoolReady-ink: #0369a1;
+
+  // Chart marks for the levels: the same hue families, stepped from light to dark so the
+  // order shows and colour-blind readers can still tell neighbours apart. Numbers inside a
+  // segment: dark on beginning, white on the others (all at least 4.5:1). Beginning is
+  // below 3:1 against white, so charts always carry a legend, labels and a table view.
+  --chart-level-beginning: #e5a50a;
+  --chart-level-progressing: #c2410c;
+  --chart-level-advancing: #0e7f5a;
+  --chart-level-schoolReady: #3b4fa8;
+  --chart-other: #a8a29e;
+  --chart-none: #e7e0dd;
+
+  // Typography
+  --font-sans:
+    'Figtree', 'Noto Sans Devanagari', 'Noto Sans Bengali', system-ui, -apple-system, 'Segoe UI',
+    Roboto, sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: 2.25rem;
+  // Headings: one size per role, the same on every page. h1–h4 use them in this order; a
+  // heading whose tag level differs from its role (an h2 that titles a card) picks its size.
+  --heading-page: clamp(1.625rem, 1.4rem + 1vw, 2.25rem);
+  --heading-section: clamp(1.375rem, 1.25rem + 0.6vw, 1.75rem);
+  --heading-card: 1.125rem;
+  --heading-sub: 1rem;
+
+  // Spacing (4px grid)
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  // Shape and depth
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  // Form fields (styles/_field.scss): one height, padding and radius everywhere
+  --field-height: 48px;
+  --field-padding: 12px;
+  --field-radius: var(--radius-md);
+  --shadow-1: 0 1px 2px rgb(55 65 81 / 6%), 0 1px 3px rgb(55 65 81 / 8%);
+  --shadow-2: 0 2px 6px rgb(55 65 81 / 8%), 0 8px 24px rgb(55 65 81 / 8%);
+  --shadow-3: 0 12px 32px rgb(55 65 81 / 14%);
+
+  // Layout
+  --page-max-width: 1200px;
+  --page-gutter: 16px;
+  --top-bar-height: 56px;
+  --bottom-nav-height: 64px;
+  --touch-target: 48px;
+
+  @media (min-width: 600px) {
+    --page-gutter: 24px;
+  }
+
+  @media (min-width: 900px) {
+    --page-gutter: 32px;
+    --top-bar-height: 64px;
+  }
+}

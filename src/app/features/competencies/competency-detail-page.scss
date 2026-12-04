@@ -1,0 +1,195 @@
+@use 'mixins' as *;
+
+// Phones: picture, description, then the levels picture. Wider: the picture with the
+// description under it on the left, the levels picture on the right.
+.hero {
+  @include card;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  padding: var(--space-5);
+
+  @include up(md) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    align-items: center;
+    padding: var(--space-6);
+  }
+}
+
+.hero__about {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+// The picture on its own (no tinted box behind it), centred over the description.
+.hero__media {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: 140px;
+  height: 140px;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+
+  @include up(md) {
+    width: 180px;
+    height: 180px;
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  mat-icon {
+    width: 48px;
+    height: 48px;
+  }
+}
+
+.hero__domain {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.hero__description {
+  max-width: 60ch;
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.section {
+  margin-top: var(--space-10);
+
+  > h2 {
+    margin-bottom: var(--space-5);
+  }
+}
+
+// The learning-process picture: its column keeps its writing below the headings' size.
+.hero__levels {
+  width: 100%;
+  min-width: 0;
+  max-width: 720px;
+}
+
+// Drawn on white, so it stays white in the dark theme too. Phones show it wider than the
+// screen, so its writing can be read (about 12px instead of 5px), and it slides sideways:
+// Beginning on the left, School Ready on the right. Wider screens fit it whole.
+.levels {
+  position: relative;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  border-radius: var(--radius-md);
+  background: #fff;
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+
+    @include down(sm) {
+      min-width: 640px;
+    }
+  }
+}
+
+.levels__hint {
+  display: none;
+
+  @include down(sm) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    margin: var(--space-2) 0 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    font-weight: 600;
+  }
+
+  mat-icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+// Videos at a comfortable size, in a row that slides when more are added than fit.
+.video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-lg);
+  background: #000;
+}
+
+.checklist {
+  @include card;
+
+  padding: var(--space-5);
+
+  @include up(sm) {
+    padding: var(--space-6);
+  }
+
+  h2 {
+    outline: none;
+  }
+}
+
+.checklist__videos {
+  margin-bottom: var(--space-6);
+  padding-bottom: var(--space-6);
+  border-bottom: 1px solid var(--color-border);
+
+  h2 {
+    margin: 0 0 var(--space-4);
+  }
+}
+
+.checklist__items {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-5);
+  padding: 0;
+  list-style: none;
+
+  mat-checkbox {
+    margin-inline-start: -8px;
+  }
+}
+
+.checklist__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+
+  a,
+  button {
+    min-height: var(--touch-target);
+  }
+}
+
+.checklist__hint {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
