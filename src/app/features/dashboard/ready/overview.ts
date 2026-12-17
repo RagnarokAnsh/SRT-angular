@@ -76,8 +76,8 @@ export class ReadyTiles {
   selector: 'app-ready-overview',
   imports: [TranslocoPipe, LevelBar],
   template: `
-    <div class="grid">
-      <section class="card">
+    <div class="grid overview">
+      <section class="card card--how">
         <h2>{{ 'ready.how.title' | transloco }}</h2>
         <p class="hint">{{ hint() + '.level' | transloco }}</p>
         <app-level-bar
@@ -88,7 +88,7 @@ export class ReadyTiles {
         />
       </section>
 
-      <section class="card">
+      <section class="card card--help">
         <h2>{{ 'ready.helpCompetencies.title' | transloco }}</h2>
         <p class="hint">{{ hint() + '.competency' | transloco }}</p>
         @if (helpList().length) {
@@ -116,7 +116,7 @@ export class ReadyTiles {
         }
       </section>
 
-      <section class="card">
+      <section class="card card--progress">
         <h2>{{ 'ready.progress.title' | transloco }}</h2>
         <h3>{{ 'ready.progress.first' | transloco }}</h3>
         <app-level-bar [counts]="tally().first" />
@@ -135,6 +135,38 @@ export class ReadyTiles {
   `,
   styleUrl: './ready.scss',
   styles: `
+    /* As in the client's layout: how children are doing and their progress on the left, the
+       competencies needing help beside both (scrolling when longer), so no card has a gap. */
+    .overview {
+      grid-template-columns: minmax(0, 1fr);
+
+      @media (min-width: 1000px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-areas:
+          'how help'
+          'progress help';
+
+        .card--how {
+          grid-area: how;
+        }
+        .card--progress {
+          grid-area: progress;
+        }
+        .card--help {
+          grid-area: help;
+          display: flex;
+          flex-direction: column;
+          /* Its height comes from the two cards beside it, not from the length of its list. */
+          contain: size;
+
+          .plain {
+            flex: 1 1 0;
+            min-height: 0;
+            max-height: none;
+          }
+        }
+      }
+    }
     .plain {
       max-height: 360px;
       margin: 0;
