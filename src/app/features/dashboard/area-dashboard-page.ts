@@ -11,9 +11,8 @@ import type { RoleName } from '@core/models/role';
 import { PageHeader } from '@shared/ui/page-header';
 import { StateMessage } from '@shared/ui/state-message';
 
-import { CenterDashboard } from '../center/center-dashboard';
-import type { UnitView } from '../model/area-model';
-import { AreaDashboard } from './area-dashboard';
+import { type OpenTarget, ReadyAreaView } from './ready/area-view';
+import { ReadyCentreView } from './ready/centre-view';
 
 /** The level each official's dashboard opens at. */
 const OWN_LEVEL: Partial<Record<RoleName, AreaLevel>> = {
@@ -24,7 +23,7 @@ const OWN_LEVEL: Partial<Record<RoleName, AreaLevel>> = {
 };
 
 type Params = Record<
-  'district' | 'project' | 'sector' | 'center' | 'child' | 'tab',
+  'district' | 'project' | 'sector' | 'center' | 'child',
   string | number | null
 >;
 
@@ -39,7 +38,6 @@ const CLEARED: Params = {
   sector: null,
   center: null,
   child: null,
-  tab: null,
 };
 
 /**
@@ -55,8 +53,8 @@ const CLEARED: Params = {
     TranslocoPipe,
     PageHeader,
     StateMessage,
-    AreaDashboard,
-    CenterDashboard,
+    ReadyAreaView,
+    ReadyCentreView,
   ],
   template: `
     <div class="page">
@@ -94,22 +92,19 @@ const CLEARED: Params = {
           "
         />
       } @else if (centerId(); as id) {
-        <app-center-dashboard
-          [centerId]="id"
+        <app-ready-centre
+          [centreId]="id"
           mode="official"
-          [sessions]="sessions()"
-          [tab]="tab()"
+          [fallbackName]="centerName()"
           [child]="child()"
           (loaded)="centerName.set($event)"
         />
       } @else if (query(); as q) {
-        <app-area-dashboard
+        <app-ready-area
           [query]="q"
-          [sessions]="sessions()"
-          [tab]="tab()"
-          [ownArea]="q.level === ownLevel()"
+          [lead]="q.level === ownLevel() ? ownName() : ''"
           (loaded)="areaInfo.set($event)"
-          (opened)="open($event)"
+          (open)="open($event)"
         />
       }
     </div>
@@ -170,8 +165,6 @@ export class AreaDashboardPage {
   readonly sector = input<string>();
   readonly center = input<string>();
   readonly child = input<string>();
-  readonly sessions = input<string>();
-  readonly tab = input<string>();
 
   protected readonly areaInfo = signal<AreaInfo | null>(null);
   protected readonly centerName = signal<string | null>(null);
@@ -179,6 +172,8 @@ export class AreaDashboardPage {
   protected readonly ownLevel = computed<AreaLevel>(
     () => OWN_LEVEL[this.session.primaryRole() ?? 'stateofficial'] ?? 'state',
   );
+
+  protected readonly ownName = computed(() => this.session.user()?.name ?? '');
 
   /** The official's own area, from their account. */
   private readonly own = computed<AreaQuery>(() => {
@@ -204,7 +199,7 @@ export class AreaDashboardPage {
   });
 
   /** The area shown: the own area, narrowed by the address. Equal values keep the same object,
-   * so choosing other sessions doesn't load the area again. */
+   * so opening a child doesn't load the area again. */
   protected readonly query = computed<AreaQuery>(
     () => {
       let query = this.own();
@@ -256,15 +251,13 @@ export class AreaDashboardPage {
             label: query.project ?? t('dashboard.area.level.project'),
             params: isOwn
               ? CLEARED
-              : { project: query.project, sector: null, center: null, child: null, tab: null },
+              : { project: query.project, sector: null, center: null, child: null },
           });
           break;
         case 'sector':
           crumbs.push({
             label: query.sector ?? t('dashboard.area.level.sector'),
-            params: isOwn
-              ? CLEARED
-              : { sector: query.sector, center: null, child: null, tab: null },
+            params: isOwn ? CLEARED : { sector: query.sector, center: null, child: null },
           });
           break;
       }
@@ -273,39 +266,34 @@ export class AreaDashboardPage {
     if (centerId !== null) {
       crumbs.push({
         label: this.centerName() ?? t('dashboard.area.unit.center'),
-        params: { center: centerId, child: null, tab: null },
+        params: { center: centerId, child: null },
       });
     }
     return crumbs;
   });
 
-  protected open(view: UnitView): void {
-    const key = view.unit.key;
-    // The level below opens on its first tab; the chosen sessions stay.
-    const params: Partial<Params> = { child: null, tab: null };
-    switch (this.query().level) {
-      case 'sector':
-        if (key.centerId === null) return;
-        this.centerName.set(view.unit.name);
-        params.center = key.centerId;
-        break;
-      case 'project':
-        params.sector = key.sector ?? view.unit.name;
-        params.center = null;
-        break;
-      case 'district':
-        params.project = key.project ?? view.unit.name;
-        params.sector = null;
-        params.center = null;
-        break;
-      case 'state':
-        if (key.districtId === null) return;
-        params.district = key.districtId;
-        params.project = null;
-        params.sector = null;
-        params.center = null;
-        break;
+  /**
+   * Opens a part of the area (a district, project, sector or centre, or a child in a centre):
+   * the address names every step from the official's own area down to it.
+   */
+  protected open(target: OpenTarget): void {
+    const own = AREA_LEVELS.indexOf(this.ownLevel());
+    const params: Params = { ...CLEARED };
+    if (own < 1 && target.districtId !== null) params.district = target.districtId;
+    if (own < 2 && target.project) params.project = target.project;
+    if (own < 3 && target.sector) params.sector = target.sector;
+    if (target.centreId !== null) {
+      if (
+        !target.sector ||
+        (own < 2 && !target.project) ||
+        (own < 1 && target.districtId === null)
+      ) {
+        return;
+      }
+      params.center = target.centreId;
+      this.centerName.set(target.name);
     }
+    if (target.childId !== undefined) params.child = target.childId;
     void this.router.navigate([], { queryParams: params, queryParamsHandling: 'merge' });
   }
 }

@@ -34,6 +34,8 @@ export interface ApiCenterDashboard {
     name: string;
     gender: string | null;
     date_of_birth: string | null;
+    /** The child's symbol (a letter or mark the child recognises), when the API sends it. */
+    symbol?: string | null;
   }[];
   /** One row per child, competency and session that has been assessed. */
   results: {
@@ -127,6 +129,7 @@ export interface DashboardChild {
   name: string;
   gender: ChildGender | null;
   dateOfBirth: IsoDate | null;
+  symbol: string;
 }
 
 export interface ChildResult {

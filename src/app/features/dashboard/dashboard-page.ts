@@ -10,7 +10,7 @@ import { CenterPicker } from '@shared/ui/center-picker';
 import { PageHeader } from '@shared/ui/page-header';
 import { StateMessage } from '@shared/ui/state-message';
 
-import { CenterDashboard } from './center/center-dashboard';
+import { ReadyCentreView } from './ready/centre-view';
 
 /** /dashboard: the worker's own centre; administrators choose a centre first. */
 @Component({
@@ -22,21 +22,13 @@ import { CenterDashboard } from './center/center-dashboard';
     CenterPicker,
     PageHeader,
     StateMessage,
-    CenterDashboard,
+    ReadyCentreView,
   ],
   template: `
     <div class="page">
       @if (isWorker()) {
         @if (ownCenterId(); as id) {
-          <app-center-dashboard
-            [centerId]="id"
-            mode="worker"
-            [sessions]="sessions()"
-            [tab]="tab()"
-            [child]="child()"
-            [filter]="filter()"
-            [show]="show()"
-          />
+          <app-ready-centre [centreId]="id" mode="worker" [child]="child()" />
         } @else {
           <app-page-header>
             <span pageTitle>{{ 'dashboard.title' | transloco }}</span>
@@ -49,21 +41,17 @@ import { CenterDashboard } from './center/center-dashboard';
           />
         }
       } @else if (picked(); as center) {
-        <app-center-dashboard
-          [centerId]="center.id"
+        <app-ready-centre
+          [centreId]="center.id"
           mode="worker"
           [fallbackName]="center.name"
-          [sessions]="sessions()"
-          [tab]="tab()"
           [child]="child()"
-          [filter]="filter()"
-          [show]="show()"
         >
           <button headerActions mat-button type="button" (click)="pick(null)">
             <mat-icon svgIcon="center" aria-hidden="true" />
             {{ 'common.changeCenter' | transloco }}
           </button>
-        </app-center-dashboard>
+        </app-ready-centre>
       } @else {
         <app-page-header>
           <span pageTitle>{{ 'dashboard.title' | transloco }}</span>
@@ -78,23 +66,16 @@ export class DashboardPage {
   private readonly access = inject(AccessService);
   private readonly router = inject(Router);
 
-  /** Query parameters (see CenterDashboard). */
-  readonly sessions = input<string>();
-  readonly tab = input<string>();
+  /** Query parameter: the child whose page is open. */
   readonly child = input<string>();
-  readonly filter = input<string>();
-  readonly show = input<string>();
 
   protected readonly isWorker = this.access.worksInOwnCenter;
   protected readonly ownCenterId = this.access.ownCenterId;
   protected readonly picked = signal<ApiCenter | null>(null);
 
-  /** Another centre: its own sessions and children, so the old choices don't carry over. */
+  /** Another centre: no child of the previous one stays open. */
   protected pick(center: ApiCenter | null): void {
     this.picked.set(center);
-    void this.router.navigate([], {
-      queryParams: { sessions: null, tab: null, child: null, filter: null, show: null },
-      replaceUrl: true,
-    });
+    void this.router.navigate([], { queryParams: { child: null }, replaceUrl: true });
   }
 }

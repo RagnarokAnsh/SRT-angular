@@ -98,6 +98,7 @@ describe('dashboard API parsing', () => {
       name: 'Ananya Das',
       gender: 'Girl',
       dateOfBirth: '2021-03-14',
+      symbol: '',
     });
     expect(data.results.map((r) => r.level)).toEqual(['progressing', 'schoolReady', null]);
   });

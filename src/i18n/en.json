@@ -979,5 +979,221 @@
       "namePlaceholder": "Enter center name",
       "codePlaceholder": "Enter center code"
     }
+  },
+  "ready": {
+    "updated": "Last updated {{date}}",
+    "notAssessed": "Not assessed",
+    "notStarted": "Not started",
+    "close": "Close",
+    "view": "View",
+    "ofTotal": "{{n}} of {{total}}",
+    "competencyCount": "{{n}} competencies",
+    "sessionN": "A{{n}}",
+    "sortedBy": "Sorted by: {{name}}",
+    "highlights": "Highlights",
+    "level": {
+      "state": "State",
+      "district": "District",
+      "project": "Project",
+      "sector": "Sector"
+    },
+    "unit": {
+      "center": "Anganwadi centre",
+      "sector": "Sector",
+      "project": "Project",
+      "district": "District"
+    },
+    "units": {
+      "center": "Anganwadi centres",
+      "sector": "Sectors",
+      "project": "Projects",
+      "district": "Districts"
+    },
+    "lead": {
+      "center": "Anganwadi worker",
+      "sector": "Supervisor",
+      "project": "CDPO",
+      "district": "DPO"
+    },
+    "gender": {
+      "Boy": "Boy",
+      "Girl": "Girl"
+    },
+    "change": {
+      "up": "Improved",
+      "same": "Same",
+      "down": "Went down"
+    },
+    "reason": {
+      "drop": "Went down from {{from}} to {{to}}",
+      "stillBeginning": "Still at Beginning",
+      "beginning": "At Beginning"
+    },
+    "tiles": {
+      "total": "Total children",
+      "started": "Assessment started",
+      "schoolReady": "School Ready children",
+      "needHelp": "Children needing help",
+      "share": "{{percent}}% of children"
+    },
+    "hint": {
+      "children": {
+        "level": "Tap a part of the bar to list those children.",
+        "competency": "Tap a competency to see which children need help in it."
+      },
+      "units": {
+        "level": "Tap a part of the bar to see where those children are.",
+        "competency": "Tap a competency to see where children need help in it."
+      }
+    },
+    "how": {
+      "title": "How children are doing",
+      "listsTitle": "How these numbers are made",
+      "help": "A competency needs help when its latest level is Beginning, or when it went down since the assessment before.",
+      "ready": "A child is School Ready when every competency is at School Ready.",
+      "level": "A child's level is the middle level of the competencies assessed.",
+      "children": "Children who need the most help: those needing help in the most competencies come first.",
+      "domains": "Domains: how many children need help in at least one competency of the domain, with the competency most children need help in.",
+      "top": "Top: the highest share of School Ready children (School Ready children ÷ all children).",
+      "attention": "Need attention: the highest share of children needing help."
+    },
+    "helpCompetencies": {
+      "title": "Competencies where children need help",
+      "empty": "No child needs help right now."
+    },
+    "progress": {
+      "title": "Progress since first checked",
+      "first": "When first checked",
+      "now": "Now",
+      "moved": "Children above Beginning: {{first}} when first checked, {{now}} now."
+    },
+    "domains": {
+      "title": "Domains where children struggle most",
+      "hardest": "Hardest competency"
+    },
+    "mostHelp": {
+      "title": "Children who need the most help",
+      "competencies": "Competencies needing help",
+      "empty": "No child needs help right now."
+    },
+    "filter": {
+      "needHelpIn": "Need help in {{name}}"
+    },
+    "centre": {
+      "listTitle": "List of children",
+      "assessed": "Competencies assessed",
+      "needHelp": "Need help",
+      "noMatch": "No children match.",
+      "worker": "Worker: {{name}}"
+    },
+    "child": {
+      "back": "All children",
+      "record": "Record assessment",
+      "tiles": {
+        "assessed": "Competencies assessed",
+        "improved": "Showed improvement",
+        "help": "Require intervention"
+      },
+      "assessedTitle": "All competencies and their latest level",
+      "improvedTitle": "Competencies that improved since first assessed",
+      "noImproved": "No competency has improved yet. Improvement shows after two assessments.",
+      "domainsTitle": "Competencies by domain",
+      "helpTitle": "What to work on",
+      "noHelp": "No competency needs help right now."
+    },
+    "area": {
+      "loading": "Loading centres: {{done}} of {{total}}",
+      "empty": "No Anganwadi centres were found in this area yet.",
+      "failed": "{{n}} centres could not be loaded and are left out. Use Refresh to try again.",
+      "noMatch": "Nothing matches.",
+      "list": {
+        "center": "List of Anganwadi centres",
+        "sector": "List of sectors",
+        "project": "List of projects",
+        "district": "List of districts"
+      }
+    },
+    "highlight": {
+      "empty": "Nothing to show yet.",
+      "readyShare": "% School Ready",
+      "helpShare": "% needing help",
+      "top": {
+        "center": "Top Anganwadi centres",
+        "sector": "Top sectors",
+        "project": "Top projects",
+        "district": "Top districts"
+      },
+      "attention": {
+        "center": "Centres that need attention",
+        "district": "Districts that need attention"
+      }
+    },
+    "report": {
+      "button": "Download report",
+      "done": "The report was downloaded.",
+      "failed": "Couldn't create the report. Please try again.",
+      "yes": "Yes",
+      "no": "No",
+      "child": "Child",
+      "details": "Details",
+      "atGlance": "At a glance",
+      "reportDate": "Report date",
+      "symbol": "Symbol",
+      "childName": "Child name",
+      "gender": "Gender",
+      "age": "Age",
+      "centre": "Anganwadi centre",
+      "worker": "Anganwadi worker",
+      "sector": "Sector",
+      "project": "Project",
+      "district": "District",
+      "state": "State",
+      "checkedOf": "Competencies assessed (of {{total}})",
+      "levelNow": "Level now",
+      "levelFirst": "Level when first checked",
+      "lastAssessment": "Last assessment",
+      "lastUpdated": "Last updated",
+      "daysSince": "Days since last update",
+      "byDomain": "By domain",
+      "domain": "Domain",
+      "competency": "Competency",
+      "totalCompetencies": "Total competencies",
+      "assessed": "Assessed",
+      "levelRow": "Level",
+      "dateRow": "Date",
+      "assessments": "No. of assessments",
+      "latestLevel": "Latest level",
+      "firstLevel": "First level",
+      "comparison": "First vs latest",
+      "needsHelp": "Needs help",
+      "reason": "Reason",
+      "actionTaken": "Action taken",
+      "followUp": "Follow-up date",
+      "status": "Status",
+      "level": "Level",
+      "boys": "Boys",
+      "girls": "Girls",
+      "fully": "Fully assessed",
+      "schoolReadyShare": "% School Ready children",
+      "needHelpShare": "% children needing help",
+      "competenciesNeedingHelp": "Competencies needing help",
+      "improved": "Competencies improved",
+      "declined": "Competencies gone down",
+      "centresNeedingHelp": "Centres with children needing help",
+      "staleCentres": "Centres not updated in {{days}} days",
+      "sheet": {
+        "summary": "Summary",
+        "overview": "Overview",
+        "children": "Children",
+        "assessment": "Assessment",
+        "intervention": "Intervention",
+        "centres": "Centres",
+        "projects": "Projects",
+        "districts": "Districts",
+        "sectorsChildren": "Sectors - children",
+        "sectorsAssessment": "Sectors - assessment",
+        "sectorsIntervention": "Sectors - intervention"
+      }
+    }
   }
 }

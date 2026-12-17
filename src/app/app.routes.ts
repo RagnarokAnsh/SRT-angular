@@ -195,7 +195,7 @@ export const routes: Routes = [
     title: 'officials.pageTitle',
     canActivate: [roleGuard(...ROUTE_ROLES[path])],
     loadComponent: () =>
-      import('./features/dashboard/area/area-dashboard-page').then((m) => m.AreaDashboardPage),
+      import('./features/dashboard/area-dashboard-page').then((m) => m.AreaDashboardPage),
   })),
 
   {

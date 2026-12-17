@@ -125,6 +125,7 @@ export function toCenterDashboard(body: unknown): CenterDashboardData {
       name: text(child['name']),
       gender: toChildGender(text(child['gender'])),
       dateOfBirth: normalizeIsoDate(child['date_of_birth']),
+      symbol: text(child['symbol']),
     });
   }
 
@@ -308,6 +309,7 @@ export function legacyCenterDashboard(
       name: child.name,
       gender: toChildGender(child.gender),
       dateOfBirth: child.dateOfBirth,
+      symbol: child.symbol,
     })),
     results,
   };

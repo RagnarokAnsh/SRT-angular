@@ -129,8 +129,10 @@ Each screen loads with one request to the backend: `GET /dashboard/center/{id}` 
 worker's dashboard falls back to the older endpoints, and the officials' dashboards say their
 reports aren't available yet.
 
-The rules (who needs help, which unit needs support, the default sessions) are in
-`features/dashboard/model/` with tests, and listed in `docs/DASHBOARD-API.md`.
+The READY rules (who needs help, when a child is School Ready, top and needing-attention
+units) are in `features/dashboard/ready/rules.ts` with tests, and listed in
+`docs/DASHBOARD-API.md`. New texts are made with `node scripts/ready-texts.mjs`, which also
+writes `docs/translations/ready-dashboards-to-verify.xlsx` for checking the Assamese and Hindi.
 
 ### Test data for the dashboards
 

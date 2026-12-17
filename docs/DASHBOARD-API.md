@@ -295,19 +295,36 @@ On a server without this endpoint, officials see "Area reports are not available
 
 ---
 
-## What the app works out itself (no backend work)
+## What the app works out itself (READY dashboards)
 
-So the server only counts. These rules live in the frontend, with tests, and can be tuned
-without backend changes; they are here so the client can review them.
+The READY dashboards (AWW, child, Supervisor, CDPO, DPO, State) count everything in the
+browser from the raw results of endpoint 1, so every role gets the same numbers from the same
+rules. Area pages walk endpoint 2 down to the centres (state → districts → projects → sectors →
+centres) and then load each centre (6 at a time). A narrower area opened from a wider one is
+cut from what is already loaded, with no new requests. The rules are in
+`features/dashboard/ready/rules.ts`, with tests.
 
-| Dashboard        | Rule                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Code                                                       |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| All              | Sessions are picked in a dropdown, one or more. The comparison is the first chosen → the last chosen (S1 · S2 · S3 compares S1→S3; one session shows no comparison). It opens on every session with at least half the children assessed (`READY_SHARE`); a session still under way is marked "in progress", one with no results can't be picked. The choice stays in the address (`?sessions=1,3`) while drilling down                                                                                                                                                                                                                  | `features/dashboard/model/sessions.ts`                     |
-| AWW              | A child needs help in a competency when they are at **Beginning** in the last chosen session, or their level **went down** since the first. A child needs **focused** help (listed, counted) at a score of 3: Beginning = 1 point, went down = 2 points per competency                                                                                                                                                                                                                                                                                                                                                                  | `features/dashboard/model/center-model.ts` (`FOCUS`)       |
-| AWW              | No level is ever a number. A skill shows how many children are at each level. A domain, the assessment cards and the Overall card show the **average per skill**: the children at a level (or who went up, stayed, went down; or who need help) in all their skills, divided by the number of skills, in whole children. Each card still adds up to the children: the averages are rounded down and the children left over go to the largest remainders (`perSkillParts`), and the Overall card also counts those not assessed in both sessions. A child shows how many of their skills are at each level, and how many went up or down | `center-model.ts`                                          |
-| Supervisor, CDPO | A competency is a **gap** for a unit when more children went down than up (at least 2), when half or more of its results are at Beginning, or when its share at Beginning is at least 15 percentage points above the area's (whole percents, as shown); ignored under 5 results                                                                                                                                                                                                                                                                                                                                                         | `features/dashboard/model/area-model.ts` (`SUPPORT_RULES`) |
-| Supervisor, CDPO | A unit **needs support** (mentoring, follow-up) at a score of 3: a competency that went down = 3, each other gap = 1, fewer than half the children assessed = 3. Its gaps are the skills to work on                                                                                                                                                                                                                                                                                                                                                                                                                                     | `area-model.ts`                                            |
-| Supervisor, CDPO | Units, skills and sessions show the **share of results at Beginning** and **at School Ready** (whole percents), never an average level. Their Excel counts per level and changes are the average per skill, in whole children                                                                                                                                                                                                                                                                                                                                                                                                           | `features/dashboard/model/levels.ts`                       |
+| Rule                    | How it is counted                                                                                                                                   |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| First, latest, previous | Per child and competency: the earliest assessment, the last one, and the one before the last                                                        |
+| Improved / same / down  | Latest compared with first, only when the competency was assessed at least twice                                                                    |
+| Needs help              | The latest level is below the previous one (a drop), or the latest level is Beginning (also after only one assessment)                              |
+| School Ready child      | All 17 competencies assessed and all at School Ready                                                                                                |
+| A child's overall level | The middle (lower median) of their latest levels; a School Ready median shows as Advancing unless the child is School Ready. Not started: no levels |
+| Percentages             | Out of all children in the centre or area                                                                                                           |
+| Top / needing attention | Units with the highest share of School Ready children (above 0) / of children needing help, 5 of each                                               |
+| Domains needing help    | Children needing help in at least one competency of the domain, and its competency with most children needing help                                  |
+| Not updated             | No assessment in the last 30 days                                                                                                                   |
+
+Reports are Excel files built in the browser (`ready/report.ts`). The Intervention sheets have
+empty "Action taken", "Follow-up date" and "Status" columns for manual entries.
+
+Backend additions asked for:
+
+- `children[].symbol` in endpoint 1 (the child's symbol from the register). Until it is sent
+  the symbol column is empty.
+- Later, for many centres: one request that returns the raw results of every centre in an
+  area, so area pages don't need one request per centre.
 
 ---
 
