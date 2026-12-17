@@ -26,6 +26,7 @@ import { StateMessage } from '@shared/ui/state-message';
 import { type Group, type GroupLevel, groupCentres, leadKey } from './area';
 import { ReadyDomains, ReadyOverview, ReadyTiles, type TileId } from './overview';
 import { ReadyStore } from './ready-store';
+import { Legend, LEVELS_LEGEND } from './legend';
 import { ReadyText } from './ready-text';
 import { areaSheets } from './report';
 import {
@@ -59,6 +60,8 @@ const UNITS: Record<AreaQuery['level'], GroupLevel> = {
 };
 
 interface HighlightRow {
+  /** Text cells shown before the name (the centre of a child). */
+  before?: string[];
   name: string;
   cells: string[];
   target: OpenTarget | null;
@@ -91,6 +94,7 @@ export function targetOf(g: Group): OpenTarget {
 @Component({
   selector: 'app-ready-area',
   imports: [
+    Legend,
     MatButtonModule,
     MatIconModule,
     TranslocoPipe,
@@ -140,6 +144,7 @@ export function targetOf(g: Group): OpenTarget {
         <p class="note">{{ 'ready.area.failed' | transloco: { n: d.bundle.failed } }}</p>
       }
       <app-ready-tiles [tally]="d.tally" [selected]="sortBy()" (picked)="sort($event)" />
+      <app-legend class="legend" [items]="legend" />
 
       <app-ready-overview
         [tally]="d.tally"
@@ -239,6 +244,9 @@ export function targetOf(g: Group): OpenTarget {
                     @for (r of h.rows; track $index; let i = $index) {
                       <tr>
                         <td class="rank">{{ i + 1 }}</td>
+                        @for (cell of r.before ?? []; track $index) {
+                          <td>{{ cell }}</td>
+                        }
                         <td>
                           @if (r.target; as t) {
                             <button type="button" class="link" (click)="open.emit(t)">
@@ -249,7 +257,9 @@ export function targetOf(g: Group): OpenTarget {
                           }
                         </td>
                         @for (cell of r.cells; track $index; let i = $index) {
-                          <td [class.num]="i + 1 >= h.text">{{ cell }}</td>
+                          <td [class.num]="i + 1 + (r.before?.length ?? 0) >= h.text">
+                            {{ cell }}
+                          </td>
                         }
                       </tr>
                     }
@@ -292,6 +302,7 @@ export function targetOf(g: Group): OpenTarget {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReadyAreaView {
+  protected readonly legend = LEVELS_LEGEND;
   private readonly store = inject(ReadyStore);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly txt = inject(ReadyText);
@@ -464,18 +475,16 @@ export class ReadyAreaView {
           title: t('ready.mostHelp.title'),
           text: 3,
           columns: [
-            t('ready.report.childName'),
             t('ready.unit.center'),
+            t('ready.report.childName'),
             t('ready.report.competency'),
           ],
           rows: childrenMostHelp(centres.flatMap((c) => c.children)).map((c) => {
             const centre = centres.find((x) => x.id === c.centreId);
             return {
+              before: [centre?.name ?? ''],
               name: c.child.name,
-              cells: [
-                centre?.name ?? '',
-                c.help.map((r) => this.txt.competency(r.competency)).join(', '),
-              ],
+              cells: [c.help.map((r) => this.txt.competency(r.competency)).join(', ')],
               target: centre
                 ? {
                     districtId: centre.districtId,

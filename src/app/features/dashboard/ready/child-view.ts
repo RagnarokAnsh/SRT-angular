@@ -21,6 +21,7 @@ import { scrollToElement } from '@shared/scroll';
 import { LevelBadge } from '@shared/ui/level-badge';
 import { PageHeader } from '@shared/ui/page-header';
 
+import { CHILD_LEGEND, Legend } from './legend';
 import { STANDING_FILL } from './level-bar';
 import { type ChildPlace, childSheets } from './report';
 import { ReadyText } from './ready-text';
@@ -34,7 +35,15 @@ type ChildPanel = 'assessed' | 'improved' | { domain: number };
  */
 @Component({
   selector: 'app-ready-child',
-  imports: [MatButtonModule, MatIconModule, RouterLink, TranslocoPipe, LevelBadge, PageHeader],
+  imports: [
+    Legend,
+    MatButtonModule,
+    MatIconModule,
+    RouterLink,
+    TranslocoPipe,
+    LevelBadge,
+    PageHeader,
+  ],
   template: `
     <app-page-header>
       <span pageTitle class="title">
@@ -216,67 +225,72 @@ type ChildPanel = 'assessed' | 'improved' | { domain: number };
     }
 
     <h2 class="section-title">{{ 'ready.child.domainsTitle' | transloco }}</h2>
-    <div class="domains">
-      @for (d of domains(); track d.domain.id) {
-        <button
-          type="button"
-          class="domain"
-          [class.is-selected]="isOpen(d.domain.id)"
-          [style.--domain]="d.color"
-          (click)="toggle({ domain: d.domain.id })"
-        >
-          <span class="domain-head">
-            <span>{{ txt.domain(d.domain) }}</span>
-            <span class="domain-count">{{ d.assessed }}/{{ d.results.length }}</span>
-          </span>
-          <span class="blocks">
-            @for (r of d.results; track r.competency.id) {
-              <span
-                class="block"
-                [class.is-none]="!r.latest"
-                [style.background]="r.latest ? fill[r.latest] : null"
-              >
-                <span class="block-name">{{ txt.competency(r.competency) }}</span>
-                <span class="block-level">{{ txt.journey(r) }}</span>
-                @if (r.help) {
-                  <mat-icon svgIcon="warning" class="block-help" aria-hidden="true" />
-                }
-              </span>
-            }
-          </span>
-        </button>
-      }
-    </div>
-
-    <section class="card card--wide" id="ready-help">
-      <h2>{{ 'ready.child.helpTitle' | transloco }}</h2>
-      @if (summary().help.length) {
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>{{ 'ready.report.competency' | transloco }}</th>
-                <th>{{ 'ready.report.domain' | transloco }}</th>
-                <th>{{ 'ready.report.reason' | transloco }}</th>
-                <th>{{ 'ready.report.lastAssessment' | transloco }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (r of summary().help; track r.competency.id) {
-                <tr>
-                  <td>{{ txt.competency(r.competency) }}</td>
-                  <td class="muted">{{ txt.domain(r.domain) }}</td>
-                  <td class="help-count">{{ txt.reason(r) }}</td>
-                  <td class="muted">{{ txt.date(r.lastDate) }}</td>
-                </tr>
+    <app-legend class="legend" [items]="legend" />
+    <div class="child-body">
+      <div class="domains">
+        @for (d of domains(); track d.domain.id) {
+          <button
+            type="button"
+            class="domain"
+            [class.is-selected]="isOpen(d.domain.id)"
+            [style.--domain]="d.color"
+            (click)="toggle({ domain: d.domain.id })"
+          >
+            <span class="domain-head">
+              <span>{{ txt.domain(d.domain) }}</span>
+              <span class="domain-count">{{ d.assessed }}/{{ d.results.length }}</span>
+            </span>
+            <span class="blocks">
+              @for (r of d.results; track r.competency.id) {
+                <span
+                  class="block"
+                  [class.is-none]="!r.latest"
+                  [style.background]="r.latest ? fill[r.latest] : null"
+                >
+                  <span class="block-name">{{ txt.competency(r.competency) }}</span>
+                  <span class="block-level">{{ txt.journey(r) }}</span>
+                  @if (r.help) {
+                    <mat-icon svgIcon="warning" class="block-help" aria-hidden="true" />
+                  }
+                </span>
               }
-            </tbody>
-          </table>
-        </div>
-      } @else {
-        <p class="empty">{{ 'ready.child.noHelp' | transloco }}</p>
-      }
-    </section>
+            </span>
+          </button>
+        }
+      </div>
+
+      <section class="card help-card" id="ready-help">
+        <h2>{{ 'ready.child.helpTitle' | transloco }}</h2>
+        @if (summary().help.length) {
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>{{ 'ready.report.competency' | transloco }}</th>
+                  <th>{{ 'ready.report.reason' | transloco }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (r of summary().help; track r.competency.id) {
+                  <tr>
+                    <td>
+                      {{ txt.competency(r.competency) }}
+                      <span class="sub">{{ txt.domain(r.domain) }}</span>
+                    </td>
+                    <td>
+                      <span class="help-count">{{ txt.reason(r) }}</span>
+                      <span class="sub">{{ txt.date(r.lastDate) }}</span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p class="empty">{{ 'ready.child.noHelp' | transloco }}</p>
+        }
+      </section>
+    </div>
   `,
   styleUrl: './ready.scss',
   styles: `
@@ -303,11 +317,35 @@ type ChildPanel = 'assessed' | 'improved' | { domain: number };
         color: var(--color-danger);
       }
     }
+    /* As in the client's layout: the domain boxes, and the areas of intervention beside them. */
+    .child-body {
+      display: grid;
+      gap: var(--space-3);
+      align-items: start;
+      margin-bottom: var(--space-4);
+
+      @media (min-width: 1100px) {
+        grid-template-columns: minmax(0, 3fr) minmax(300px, 1.15fr);
+      }
+    }
     .domains {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
       gap: var(--space-3);
-      margin-bottom: var(--space-4);
+    }
+    .help-card {
+      margin: 0;
+
+      @media (min-width: 1100px) {
+        position: sticky;
+        top: var(--space-4);
+      }
+    }
+    .sub {
+      display: block;
+      color: var(--color-text-muted);
+      font-size: var(--text-xs);
+      font-weight: 400;
     }
     .domain {
       display: flex;
@@ -404,6 +442,7 @@ export class ReadyChildView {
   protected readonly exporting = signal(false);
   protected readonly sessions = SESSION_NUMBERS;
   protected readonly fill = STANDING_FILL;
+  protected readonly legend = CHILD_LEGEND;
 
   protected readonly subtitle = computed(() => {
     this.txt.lang();

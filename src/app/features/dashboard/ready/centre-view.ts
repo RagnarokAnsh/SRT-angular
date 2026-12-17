@@ -28,6 +28,7 @@ import { StateMessage } from '@shared/ui/state-message';
 import { ReadyChildView } from './child-view';
 import { ReadyDomains, ReadyOverview, ReadyTiles, type TileId } from './overview';
 import { ReadyStore } from './ready-store';
+import { Legend, LEVELS_LEGEND } from './legend';
 import { ReadyText } from './ready-text';
 import { centreSheets } from './report';
 import { type ChildSummary, type Standing, centreSummary, childrenMostHelp } from './rules';
@@ -45,6 +46,7 @@ type ChildFilter =
 @Component({
   selector: 'app-ready-centre',
   imports: [
+    Legend,
     MatButtonModule,
     MatIconModule,
     RouterLink,
@@ -111,6 +113,7 @@ type ChildFilter =
           [selected]="filter()?.kind === 'tile' ? tileSelected() : null"
           (picked)="pick({ kind: 'tile', id: $event })"
         />
+        <app-legend class="legend" [items]="legend" />
 
         <app-ready-overview
           [tally]="centre.tally"
@@ -268,6 +271,7 @@ type ChildFilter =
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReadyCentreView {
+  protected readonly legend = LEVELS_LEGEND;
   private readonly store = inject(ReadyStore);
   private readonly router = inject(Router);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);

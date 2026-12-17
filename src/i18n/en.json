@@ -1022,12 +1022,16 @@
     "change": {
       "up": "Improved",
       "same": "Same",
-      "down": "Went down"
+      "down": "Declined"
     },
     "reason": {
       "drop": "Went down from {{from}} to {{to}}",
       "stillBeginning": "Still at Beginning",
       "beginning": "At Beginning"
+    },
+    "legend": {
+      "help": "Needs help: went down, or at Beginning",
+      "journey": "Level at first → level now"
     },
     "tiles": {
       "total": "Total children",
@@ -1098,7 +1102,7 @@
       "improvedTitle": "Competencies that improved since first assessed",
       "noImproved": "No competency has improved yet. Improvement shows after two assessments.",
       "domainsTitle": "Competencies by domain",
-      "helpTitle": "What to work on",
+      "helpTitle": "Areas of intervention",
       "noHelp": "No competency needs help right now."
     },
     "area": {
@@ -1164,8 +1168,16 @@
       "assessments": "No. of assessments",
       "latestLevel": "Latest level",
       "firstLevel": "First level",
-      "comparison": "First vs latest",
-      "needsHelp": "Needs help",
+      "comparison": "Comparative analysis (Baseline vs Endline)",
+      "needsHelp": "Intervention required",
+      "required": "Required",
+      "notRequired": "Not required",
+      "nature": "Nature of intervention",
+      "legend": "Legend",
+      "firstAssessment": "First assessment",
+      "baseline": "Baseline",
+      "latestAssessment": "Latest assessment",
+      "endline": "Endline",
       "reason": "Reason",
       "actionTaken": "Action taken",
       "followUp": "Follow-up date",

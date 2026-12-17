@@ -313,3 +313,7 @@ table {
   color: var(--color-text-strong);
   font-size: var(--text-xl);
 }
+
+app-legend.legend {
+  margin: var(--space-3) 0 var(--space-4);
+}

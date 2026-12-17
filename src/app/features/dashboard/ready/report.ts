@@ -130,9 +130,21 @@ function domainRows(tally: Tally, domains: readonly Domain[], txt: ReportText): 
   ];
 }
 
-function assessmentRows(c: ChildSummary, txt: ReportText, withChild: boolean): Row[] {
+function requiredWord(value: boolean, t: ReportText['t']): string {
+  return t(value ? 'ready.report.required' : 'ready.report.notRequired');
+}
+
+/** Two rows per competency (levels, then dates), the domain named on its first competency.
+ * The child's report card also has an empty "Nature of intervention" column. */
+function assessmentRows(
+  c: ChildSummary,
+  txt: ReportText,
+  withChild: boolean,
+  withNature = false,
+): Row[] {
   const { t } = txt;
   return c.results.flatMap((r, i) => {
+    const firstOfDomain = i === 0 || c.results[i - 1].domain.id !== r.domain.id;
     const marks = SESSION_NUMBERS.map((n) => r.marks.find((m) => m.session === n) ?? null);
     const who = withChild
       ? [text(i === 0 ? c.child.symbol : ''), text(i === 0 ? c.child.name : '')]
@@ -141,14 +153,15 @@ function assessmentRows(c: ChildSummary, txt: ReportText, withChild: boolean): R
     return [
       [
         ...who,
-        text(txt.domain(r.domain)),
+        text(firstOfDomain ? txt.domain(r.domain) : ''),
         text(txt.competency(r.competency)),
         text(t('ready.report.levelRow')),
         ...marks.map((m) => text(m ? txt.level(m.level) : '')),
         num(r.marks.length),
         text(txt.level(r.latest)),
         text(compareWord(r, t)),
-        text(r.latest ? yesNo(!!r.help, t) : ''),
+        text(r.latest ? requiredWord(!!r.help, t) : ''),
+        ...(withNature ? [null] : []),
       ],
       [
         ...blank,
@@ -161,7 +174,7 @@ function assessmentRows(c: ChildSummary, txt: ReportText, withChild: boolean): R
   });
 }
 
-function assessmentHeader(txt: ReportText, withChild: boolean): Row {
+function assessmentHeader(txt: ReportText, withChild: boolean, withNature = false): Row {
   const { t } = txt;
   return header(
     ...(withChild ? [t('ready.report.symbol'), t('ready.report.childName')] : []),
@@ -173,7 +186,18 @@ function assessmentHeader(txt: ReportText, withChild: boolean): Row {
     t('ready.report.latestLevel'),
     t('ready.report.comparison'),
     t('ready.report.needsHelp'),
+    ...(withNature ? [t('ready.report.nature')] : []),
   );
+}
+
+/** What A1 and the latest assessment are called in the client's sheets. */
+function assessmentLegend(t: ReportText['t']): Row[] {
+  return [
+    [],
+    [bold(t('ready.report.legend'))],
+    pair(t('ready.report.firstAssessment'), text(t('ready.report.baseline'))),
+    pair(t('ready.report.latestAssessment'), text(t('ready.report.endline'))),
+  ];
 }
 
 const manualHeaders = (t: ReportText['t']) => [
@@ -193,7 +217,7 @@ function interventionRows(c: ChildSummary, txt: ReportText, withChild: boolean):
     text(txt.date(r.lastDate)),
     null,
     null,
-    null,
+    text(txt.t('ready.notStarted')),
   ]);
 }
 
@@ -240,8 +264,8 @@ export function childSheets(
     [],
     [bold(t('ready.report.atGlance'))],
     pair(t('ready.report.checkedOf', { total: c.total }), num(c.assessed)),
-    pair(t('ready.child.tiles.improved'), num(c.improved.length)),
-    pair(t('ready.child.tiles.help'), num(c.help.length)),
+    pair(t('ready.report.improved'), num(c.improved.length)),
+    pair(t('ready.report.competenciesNeedingHelp'), num(c.help.length)),
     pair(t('ready.report.levelNow'), text(txt.level(c.now))),
     pair(t('ready.tiles.schoolReady'), text(yesNo(c.schoolReady, t))),
     pair(t('ready.report.lastAssessment'), text(txt.date(c.lastDate))),
@@ -270,7 +294,11 @@ export function childSheets(
     { name: t('ready.report.sheet.summary'), rows: summary },
     {
       name: t('ready.report.sheet.assessment'),
-      rows: [assessmentHeader(txt, false), ...assessmentRows(c, txt, false)],
+      rows: [
+        assessmentHeader(txt, false, true),
+        ...assessmentRows(c, txt, false, true),
+        ...assessmentLegend(t),
+      ],
     },
     {
       name: t('ready.report.sheet.intervention'),
@@ -355,7 +383,7 @@ export function centreSheets(
       text(txt.level(c.now)),
       text(txt.level(c.first)),
       text(yesNo(c.schoolReady, t)),
-      text(yesNo(c.help.length > 0, t)),
+      text(requiredWord(c.help.length > 0, t)),
       text(txt.date(c.lastDate)),
     ]),
   ];
