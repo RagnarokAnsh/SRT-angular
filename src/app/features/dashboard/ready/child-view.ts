@@ -110,7 +110,7 @@ type ChildPanel = 'assessed' | 'improved' | { domain: number };
             </button>
           </div>
           <div class="table-wrap">
-            <table>
+            <table class="stack">
               <thead>
                 <tr>
                   <th>{{ 'ready.report.competency' | transloco }}</th>
@@ -122,16 +122,20 @@ type ChildPanel = 'assessed' | 'improved' | { domain: number };
               <tbody>
                 @for (r of summary().results; track r.competency.id) {
                   <tr>
-                    <td>{{ txt.competency(r.competency) }}</td>
-                    <td class="muted">{{ txt.domain(r.domain) }}</td>
-                    <td>
+                    <td class="stack-head">{{ txt.competency(r.competency) }}</td>
+                    <td class="muted" [attr.data-label]="'ready.report.domain' | transloco">
+                      {{ txt.domain(r.domain) }}
+                    </td>
+                    <td [attr.data-label]="'ready.report.latestLevel' | transloco">
                       @if (r.latest) {
                         <app-level-badge [level]="r.latest" />
                       } @else {
                         <span class="muted">{{ 'ready.notAssessed' | transloco }}</span>
                       }
                     </td>
-                    <td class="muted">{{ txt.date(r.lastDate) }}</td>
+                    <td class="muted" [attr.data-label]="'ready.report.lastAssessment' | transloco">
+                      {{ txt.date(r.lastDate) }}
+                    </td>
                   </tr>
                 }
               </tbody>
@@ -149,7 +153,7 @@ type ChildPanel = 'assessed' | 'improved' | { domain: number };
           </div>
           @if (summary().improved.length) {
             <div class="table-wrap">
-              <table>
+              <table class="stack">
                 <thead>
                   <tr>
                     <th>{{ 'ready.report.competency' | transloco }}</th>
@@ -160,9 +164,13 @@ type ChildPanel = 'assessed' | 'improved' | { domain: number };
                 <tbody>
                   @for (r of summary().improved; track r.competency.id) {
                     <tr>
-                      <td>{{ txt.competency(r.competency) }}</td>
-                      <td><app-level-badge [level]="r.first" /></td>
-                      <td><app-level-badge [level]="r.latest" /></td>
+                      <td class="stack-head">{{ txt.competency(r.competency) }}</td>
+                      <td [attr.data-label]="'ready.report.firstLevel' | transloco">
+                        <app-level-badge [level]="r.first" />
+                      </td>
+                      <td [attr.data-label]="'ready.report.latestLevel' | transloco">
+                        <app-level-badge [level]="r.latest" />
+                      </td>
                     </tr>
                   }
                 </tbody>
@@ -183,7 +191,7 @@ type ChildPanel = 'assessed' | 'improved' | { domain: number };
               </button>
             </div>
             <div class="table-wrap">
-              <table>
+              <table class="stack">
                 <thead>
                   <tr>
                     <th>{{ 'ready.report.competency' | transloco }}</th>
@@ -196,9 +204,9 @@ type ChildPanel = 'assessed' | 'improved' | { domain: number };
                 <tbody>
                   @for (r of d.results; track r.competency.id) {
                     <tr>
-                      <td>{{ txt.competency(r.competency) }}</td>
+                      <td class="stack-head">{{ txt.competency(r.competency) }}</td>
                       @for (n of sessions; track n) {
-                        <td>
+                        <td [attr.data-label]="'ready.sessionN' | transloco: { n }">
                           @if (mark(r, n); as m) {
                             <app-level-badge [level]="m.level" />
                             <div class="muted small">{{ txt.date(m.date) }}</div>
@@ -207,7 +215,7 @@ type ChildPanel = 'assessed' | 'improved' | { domain: number };
                           }
                         </td>
                       }
-                      <td>
+                      <td [attr.data-label]="'ready.report.comparison' | transloco">
                         @if (r.change) {
                           <span [attr.data-change]="r.change" class="change">{{
                             'ready.change.' + r.change | transloco
@@ -247,11 +255,13 @@ type ChildPanel = 'assessed' | 'improved' | { domain: number };
                   [class.is-none]="!r.latest"
                   [style.background]="r.latest ? fill[r.latest] : null"
                 >
-                  <span class="block-name">{{ txt.competency(r.competency) }}</span>
+                  <span class="block-top">
+                    <span class="block-name">{{ txt.competency(r.competency) }}</span>
+                    @if (r.help) {
+                      <mat-icon svgIcon="warning" class="block-help" aria-hidden="true" />
+                    }
+                  </span>
                   <span class="block-level">{{ txt.journey(r) }}</span>
-                  @if (r.help) {
-                    <mat-icon svgIcon="warning" class="block-help" aria-hidden="true" />
-                  }
                 </span>
               }
             </span>
@@ -417,12 +427,22 @@ type ChildPanel = 'assessed' | 'improved' | { domain: number };
       font-size: var(--text-xs);
       font-weight: 600;
     }
+    /* The name and, when help is needed, the warning mark beside it (never over the text). */
+    .block-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-1);
+    }
+    .block-name {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
     .block-help {
-      position: absolute;
-      top: 4px;
-      right: 4px;
+      flex: none;
       width: 16px;
       height: 16px;
+      margin-top: 1px;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

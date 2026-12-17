@@ -295,8 +295,13 @@ table {
   display: inline-grid;
   place-items: center;
   min-width: 28px;
+  max-width: 9em;
   height: 28px;
   padding: 0 var(--space-1);
+  overflow: hidden;
+  // A word or several emojis stay on one line; a very long symbol is shortened with "…".
+  text-overflow: ellipsis;
+  white-space: nowrap;
   border-radius: var(--radius-sm);
   background: var(--color-surface-sunken);
   color: var(--color-text-strong);
@@ -322,4 +327,72 @@ table {
 
 app-legend.legend {
   margin: var(--space-3) 0 var(--space-4);
+}
+
+// Phones: a wide table's rows become small cards. The first line holds the rank, symbol,
+// name (.stack-head) and View; each labelled cell (data-label) then gets its own line, its
+// label on the left and its value on the right (.stack-block: the value below its label).
+@media (max-width: 640px) {
+  table.stack {
+    thead {
+      display: none;
+    }
+    tbody,
+    tr,
+    td {
+      display: block;
+    }
+    tr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px var(--space-2);
+      padding: var(--space-3) 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+    tbody tr:last-child {
+      border-bottom: 0;
+    }
+    td {
+      flex: none;
+      padding: 0;
+      border: 0;
+      white-space: normal;
+      text-align: left;
+    }
+    td.rank {
+      min-width: 0;
+    }
+    td.stack-head {
+      flex: 1 1 0;
+      min-width: 0;
+      font-weight: 700;
+    }
+    td[data-label] {
+      display: flex;
+      flex: 1 1 100%;
+      order: 2;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      text-align: right;
+
+      &::before {
+        content: attr(data-label);
+        color: var(--color-text-muted);
+        font-size: var(--text-xs);
+        font-weight: 600;
+        text-align: left;
+      }
+    }
+    td.stack-block {
+      display: block;
+      text-align: left;
+
+      &::before {
+        display: block;
+        margin-bottom: 2px;
+      }
+    }
+  }
 }

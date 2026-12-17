@@ -137,7 +137,7 @@ type ChildFilter =
           </div>
           @if (rows().length) {
             <div class="table-wrap">
-              <table>
+              <table class="stack">
                 <thead>
                   <tr>
                     <th>{{ 'ready.report.symbol' | transloco }}</th>
@@ -156,22 +156,22 @@ type ChildFilter =
                           <span class="symbol">{{ row.child.symbol }}</span>
                         }
                       </td>
-                      <td>
+                      <td class="stack-head">
                         <button type="button" class="link" (click)="showChild(row.child.id)">
                           {{ row.child.name }}
                         </button>
                       </td>
-                      <td>
+                      <td [attr.data-label]="'ready.report.level' | transloco">
                         @if (row.now === 'notStarted') {
                           <span class="muted">{{ 'ready.notStarted' | transloco }}</span>
                         } @else {
                           <app-level-badge [level]="row.now" />
                         }
                       </td>
-                      <td class="num">
+                      <td class="num" [attr.data-label]="'ready.centre.assessed' | transloco">
                         {{ 'ready.ofTotal' | transloco: { n: row.assessed, total: row.total } }}
                       </td>
-                      <td class="num">
+                      <td class="num" [attr.data-label]="'ready.centre.needHelp' | transloco">
                         @if (row.help.length) {
                           <span class="help-count">{{
                             'ready.competencyCount' | transloco: { n: row.help.length }
@@ -200,7 +200,7 @@ type ChildFilter =
             <h2>{{ 'ready.mostHelp.title' | transloco }}</h2>
             @if (mostHelp().length) {
               <div class="table-wrap">
-                <table>
+                <table class="stack">
                   <thead>
                     <tr>
                       <th></th>
@@ -218,12 +218,17 @@ type ChildFilter =
                             <span class="symbol">{{ row.child.symbol }}</span>
                           }
                         </td>
-                        <td>
+                        <td class="stack-head">
                           <button type="button" class="link" (click)="showChild(row.child.id)">
                             {{ row.child.name }}
                           </button>
                         </td>
-                        <td>{{ helpNames(row) }}</td>
+                        <td
+                          class="stack-block"
+                          [attr.data-label]="'ready.mostHelp.competencies' | transloco"
+                        >
+                          {{ helpNames(row) }}
+                        </td>
                       </tr>
                     }
                   </tbody>

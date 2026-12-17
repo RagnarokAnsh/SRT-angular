@@ -168,7 +168,7 @@ export function targetOf(g: Group): OpenTarget {
         </div>
         @if (rows().length) {
           <div class="table-wrap">
-            <table>
+            <table class="stack">
               <thead>
                 <tr>
                   <th>{{ 'ready.unit.' + unitLevel() | transloco }}</th>
@@ -189,23 +189,33 @@ export function targetOf(g: Group): OpenTarget {
               <tbody>
                 @for (row of rows(); track row.name + row.key.districtId + row.key.centreId) {
                   <tr>
-                    <td>
+                    <td class="stack-head">
                       <button type="button" class="link" (click)="open.emit(target(row))">
                         {{ row.name }}
                       </button>
                     </td>
                     @if (query().level === 'state') {
-                      <td>{{ row.district }}</td>
+                      <td [attr.data-label]="'ready.unit.district' | transloco">
+                        {{ row.district }}
+                      </td>
                     }
-                    <td>{{ row.lead || '–' }}</td>
-                    <td class="num">{{ row.tally.children }}</td>
-                    <td class="num">{{ row.tally.started }}</td>
-                    <td class="num">{{ row.tally.schoolReady }}</td>
-                    <td class="num">
+                    <td [attr.data-label]="'ready.lead.' + unitLevel() | transloco">
+                      {{ row.lead || '–' }}
+                    </td>
+                    <td class="num" [attr.data-label]="'ready.tiles.total' | transloco">
+                      {{ row.tally.children }}
+                    </td>
+                    <td class="num" [attr.data-label]="'ready.tiles.started' | transloco">
+                      {{ row.tally.started }}
+                    </td>
+                    <td class="num" [attr.data-label]="'ready.tiles.schoolReady' | transloco">
+                      {{ row.tally.schoolReady }}
+                    </td>
+                    <td class="num" [attr.data-label]="'ready.tiles.needHelp' | transloco">
                       <span [class.help-count]="row.tally.needHelp">{{ row.tally.needHelp }}</span>
                     </td>
-                    @if (extraLabel()) {
-                      <td class="num">
+                    @if (extraLabel(); as label) {
+                      <td class="num" [attr.data-label]="label">
                         <strong>{{ extra(row) }}</strong>
                       </td>
                     }
@@ -231,7 +241,7 @@ export function targetOf(g: Group): OpenTarget {
             <h2>{{ h.title }}</h2>
             @if (h.rows.length) {
               <div class="table-wrap">
-                <table>
+                <table class="stack">
                   <thead>
                     <tr>
                       <th></th>
@@ -244,10 +254,10 @@ export function targetOf(g: Group): OpenTarget {
                     @for (r of h.rows; track $index; let i = $index) {
                       <tr>
                         <td class="rank">{{ i + 1 }}</td>
-                        @for (cell of r.before ?? []; track $index) {
-                          <td>{{ cell }}</td>
+                        @for (cell of r.before ?? []; track $index; let b = $index) {
+                          <td [attr.data-label]="h.columns[b]">{{ cell }}</td>
                         }
-                        <td>
+                        <td class="stack-head">
                           @if (r.target; as t) {
                             <button type="button" class="link" (click)="open.emit(t)">
                               {{ r.name }}
@@ -257,7 +267,10 @@ export function targetOf(g: Group): OpenTarget {
                           }
                         </td>
                         @for (cell of r.cells; track $index; let i = $index) {
-                          <td [class.num]="i + 1 + (r.before?.length ?? 0) >= h.text">
+                          <td
+                            [class.num]="i + 1 + (r.before?.length ?? 0) >= h.text"
+                            [attr.data-label]="h.columns[i + 1 + (r.before?.length ?? 0)]"
+                          >
                             {{ cell }}
                           </td>
                         }

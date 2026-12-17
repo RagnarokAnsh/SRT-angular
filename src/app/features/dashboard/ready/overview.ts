@@ -225,7 +225,7 @@ export class ReadyOverview {
       <h2>{{ 'ready.domains.title' | transloco }}</h2>
       @if (rows().length) {
         <div class="table-wrap">
-          <table>
+          <table class="stack">
             <thead>
               <tr>
                 <th></th>
@@ -238,9 +238,13 @@ export class ReadyOverview {
               @for (row of rows(); track row.domain.id; let i = $index) {
                 <tr>
                   <td class="rank">{{ i + 1 }}</td>
-                  <td>{{ txt.domain(row.domain) }}</td>
-                  <td class="num help-count">{{ row.children }}</td>
-                  <td>{{ row.hardest ? txt.competency(row.hardest) : '' }}</td>
+                  <td class="stack-head">{{ txt.domain(row.domain) }}</td>
+                  <td class="num help-count" [attr.data-label]="'ready.tiles.needHelp' | transloco">
+                    {{ row.children }}
+                  </td>
+                  <td [attr.data-label]="'ready.domains.hardest' | transloco">
+                    {{ row.hardest ? txt.competency(row.hardest) : '' }}
+                  </td>
                 </tr>
               }
             </tbody>

@@ -24,10 +24,12 @@ import {
 // "Action taken", "Follow-up date" and "Status" empty, to be filled in by hand.
 
 type Cell = {
-  value?: string | number;
+  value?: string | number | Date;
   fontWeight?: 'bold';
-  type?: StringConstructor | NumberConstructor;
+  type?: StringConstructor | NumberConstructor | DateConstructor;
   format?: string;
+  wrap?: boolean;
+  backgroundColor?: string;
 } | null;
 type Row = Cell[];
 
@@ -50,6 +52,12 @@ export interface ReportText {
 
 // eslint-disable-next-line no-control-regex
 const CONTROL_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
+const HEADER_FILL = '#E8EEF6';
+/** Column widths, in characters: never narrower or wider than these. Longer text wraps. */
+const MIN_WIDTH = 8;
+const MAX_WIDTH = 46;
+/** A long heading counts this much toward its column's width (the rest wraps). */
+const HEADER_WIDTH = 18;
 const clean = (value: string) => value.replace(CONTROL_CHARS, '');
 
 const bold = (value: string): Cell => ({ value: clean(value), fontWeight: 'bold' });
@@ -57,10 +65,23 @@ const text = (value: string | null | undefined): Cell =>
   value ? { value: clean(value), type: String } : null;
 const num = (value: number | null | undefined): Cell =>
   value === null || value === undefined ? null : { value, type: Number };
-/** A whole percentage, as on screen. */
-const pct = (value: number): Cell => ({ value: `${value}%`, type: String });
+/** A whole percentage, as on screen, kept a number so Excel can sort and add it. */
+const pct = (value: number): Cell => ({ value: value / 100, type: Number, format: '0%' });
+/** A real Excel date (sortable and filterable), shown as "13 Sep 2026". */
+const day = (iso: IsoDate | null | undefined): Cell => {
+  if (!iso) return null;
+  const [y, m, d] = iso.split('-').map(Number);
+  return { value: new Date(Date.UTC(y, m - 1, d)), type: Date, format: 'dd mmm yyyy' };
+};
 
-const header = (...labels: string[]): Row => labels.map(bold);
+/** A table's header row: bold, shaded and wrapped, so long headings don't widen a column. */
+const header = (...labels: string[]): Row =>
+  labels.map((label) => ({
+    value: clean(label),
+    fontWeight: 'bold',
+    backgroundColor: HEADER_FILL,
+    wrap: true,
+  }));
 const pair = (label: string, value: Cell): Row => [text(label), value];
 
 function compareWord(r: ChildSummary['results'][number], t: ReportText['t']): string {
@@ -73,7 +94,7 @@ function yesNo(value: boolean, t: ReportText['t']): string {
 
 // Pieces shared by several reports
 
-function glanceRows(tally: Tally, t: ReportText['t'], txt: ReportText): Row[] {
+function glanceRows(tally: Tally, t: ReportText['t']): Row[] {
   return [
     pair(t('ready.tiles.total'), num(tally.children)),
     pair(t('ready.report.boys'), num(tally.boys)),
@@ -85,7 +106,7 @@ function glanceRows(tally: Tally, t: ReportText['t'], txt: ReportText): Row[] {
     pair(t('ready.tiles.needHelp'), num(tally.needHelp)),
     pair(t('ready.report.needHelpShare'), pct(needHelpShare(tally))),
     pair(t('ready.report.competenciesNeedingHelp'), num(competenciesNeedingHelp(tally))),
-    pair(t('ready.report.lastUpdated'), text(txt.date(tally.lastDate))),
+    pair(t('ready.report.lastUpdated'), day(tally.lastDate)),
   ];
 }
 
@@ -163,13 +184,7 @@ function assessmentRows(
         text(r.latest ? requiredWord(!!r.help, t) : ''),
         ...(withNature ? [null] : []),
       ],
-      [
-        ...blank,
-        null,
-        null,
-        text(t('ready.report.dateRow')),
-        ...marks.map((m) => text(m ? txt.date(m.date) : '')),
-      ],
+      [...blank, null, null, text(t('ready.report.dateRow')), ...marks.map((m) => day(m?.date))],
     ];
   });
 }
@@ -214,7 +229,7 @@ function interventionRows(c: ChildSummary, txt: ReportText, withChild: boolean):
     text(txt.reason(r)),
     text(txt.level(r.first)),
     text(txt.level(r.latest)),
-    text(txt.date(r.lastDate)),
+    day(r.lastDate),
     null,
     null,
     text(txt.t('ready.notStarted')),
@@ -260,7 +275,7 @@ export function childSheets(
     pair(t('ready.report.gender'), text(txt.gender(c.child.gender))),
     pair(t('ready.report.age'), text(txt.age(c.child.dateOfBirth, today))),
     ...placeRows(place, t),
-    pair(t('ready.report.reportDate'), text(txt.date(today))),
+    pair(t('ready.report.reportDate'), day(today)),
     [],
     [bold(t('ready.report.atGlance'))],
     pair(t('ready.report.checkedOf', { total: c.total }), num(c.assessed)),
@@ -268,7 +283,7 @@ export function childSheets(
     pair(t('ready.report.competenciesNeedingHelp'), num(c.help.length)),
     pair(t('ready.report.levelNow'), text(txt.level(c.now))),
     pair(t('ready.tiles.schoolReady'), text(yesNo(c.schoolReady, t))),
-    pair(t('ready.report.lastAssessment'), text(txt.date(c.lastDate))),
+    pair(t('ready.report.lastAssessment'), day(c.lastDate)),
     [],
     [bold(t('ready.report.byDomain'))],
     header(
@@ -331,7 +346,7 @@ export function centreSheets(
   const total = domains.reduce((n, d) => n + d.competencies.length, 0);
   const overview: Row[] = [
     [bold(t('ready.report.details'))],
-    pair(t('ready.report.reportDate'), text(txt.date(today))),
+    pair(t('ready.report.reportDate'), day(today)),
     pair(t('ready.report.centre'), text(centre.name)),
     pair(t('ready.report.worker'), text(centre.worker)),
     ...placeRows(
@@ -345,7 +360,7 @@ export function centreSheets(
     ),
     [],
     [bold(t('ready.report.atGlance'))],
-    ...glanceRows(centre.tally, t, txt),
+    ...glanceRows(centre.tally, t),
     [],
     ...levelRows(centre.tally, txt),
     [],
@@ -384,7 +399,7 @@ export function centreSheets(
       text(txt.level(c.first)),
       text(yesNo(c.schoolReady, t)),
       text(requiredWord(c.help.length > 0, t)),
-      text(txt.date(c.lastDate)),
+      day(c.lastDate),
     ]),
   ];
   return [
@@ -467,7 +482,7 @@ function columns(txt: ReportText, today: IsoDate) {
     stale: col(t('ready.report.staleCentres', { days: STALE_DAYS }), (g) =>
       num(staleCentres(g, today)),
     ),
-    updated: col(t('ready.report.lastUpdated'), (g) => text(txt.date(g.tally.lastDate))),
+    updated: col(t('ready.report.lastUpdated'), (g) => day(g.tally.lastDate)),
     days: col(t('ready.report.daysSince'), (g) => num(daysBetween(g.tally.lastDate, today))),
   };
 }
@@ -529,7 +544,7 @@ export function areaSheets(input: AreaReportInput, txt: ReportText, today: IsoDa
   ];
   const overview: Row[] = [
     [bold(t('ready.report.details'))],
-    pair(t('ready.report.reportDate'), text(txt.date(today))),
+    pair(t('ready.report.reportDate'), day(today)),
     ...(level === 'sector' ? [pair(t('ready.report.sector'), text(info.sector ?? info.name))] : []),
     ...(level === 'sector' ? [pair(t('ready.lead.sector'), text(input.lead))] : []),
     ...(level === 'sector' || level === 'project'
@@ -542,7 +557,7 @@ export function areaSheets(input: AreaReportInput, txt: ReportText, today: IsoDa
     [],
     [bold(t('ready.report.atGlance'))],
     ...counts,
-    ...glanceRows(input.tally, t, txt),
+    ...glanceRows(input.tally, t),
     [],
     ...levelRows(input.tally, txt),
     [],
@@ -735,6 +750,45 @@ export function fileSafe(label: string): string {
 }
 
 /** Writes the sheets to an .xlsx file (the library is only downloaded when needed). */
+/** How wide a cell's content is, in characters. */
+function cellWidth(cell: Cell): number {
+  if (!cell || cell.value === undefined) return 0;
+  if (cell.type === Date) return 11;
+  if (cell.format === '0%') return 5;
+  return String(cell.value).length;
+}
+
+/**
+ * Fits each column to its content (within MIN_WIDTH and MAX_WIDTH) and wraps the text that is
+ * longer, so nothing is cut off or spills into the next column. Exported for the tests.
+ */
+export function layOut(rows: Row[]): { rows: Row[]; columns: { width: number }[] } {
+  const count = Math.max(0, ...rows.map((row) => row.length));
+  const widths = Array.from({ length: count }, (_, i) =>
+    Math.min(
+      MAX_WIDTH,
+      Math.max(
+        MIN_WIDTH,
+        ...rows.map((row) => {
+          const cell = row[i];
+          const width = cellWidth(cell ?? null);
+          return (
+            (cell?.backgroundColor === HEADER_FILL ? Math.min(width, HEADER_WIDTH) : width) + 2
+          );
+        }),
+      ),
+    ),
+  );
+  return {
+    rows: rows.map((row) =>
+      row.map((cell, i) =>
+        cell && !cell.wrap && cellWidth(cell) + 2 > widths[i] ? { ...cell, wrap: true } : cell,
+      ),
+    ),
+    columns: widths.map((width) => ({ width })),
+  };
+}
+
 export async function downloadSheets(
   sheets: Sheet[],
   label: string,
@@ -749,8 +803,13 @@ export async function downloadSheets(
     used.add(name);
     return name;
   });
-  await writeXlsxFile(sheets.map((sheet) => sheet.rows) as never, {
+  const laidOut = sheets.map((sheet) => layOut(sheet.rows));
+  await writeXlsxFile(laidOut.map((sheet) => sheet.rows) as never, {
     sheets: names,
+    columns: laidOut.map((sheet) => sheet.columns) as never,
+    // No frozen header row: write-excel-file can only freeze rows in every sheet at once, and
+    // then marks every sheet as selected, so Excel opens them grouped and typing in one sheet
+    // (the Intervention sheets are filled in by hand) would change them all.
     fileName: `ready-report-${fileSafe(label)}-${today}.xlsx`,
   });
 }
